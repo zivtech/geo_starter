@@ -42,17 +42,54 @@ if (!class_exists(\Drupal::class)) {
 $actor = geo_starter_import_actor($actorUid);
 $accountSwitcher = \Drupal::service('account_switcher');
 $accountSwitcher->switchTo($actor);
-$references = geo_starter_resolve_article_references($payload, $actor);
-$storage = \Drupal::entityTypeManager()->getStorage('node');
-$existing = $storage->loadByProperties(['uuid' => $payload['entityUuid']]);
-if ($existing !== []) {
-  geo_starter_import_fail(['entityUuid already exists; refusing to update or duplicate content.'], 1);
+$importErrors = [];
+$node = null;
+try {
+  geo_starter_check_text_format_access($actor, $importErrors);
+  $references = $importErrors === []
+    ? geo_starter_resolve_article_references($payload, $actor, $importErrors)
+    : [];
+  if ($importErrors === []) {
+    $storage = \Drupal::entityTypeManager()->getStorage('node');
+    $existing = $storage->loadByProperties(['uuid' => $payload['entityUuid']]);
+    if ($existing !== []) {
+      $importErrors[] = 'entityUuid already exists; refusing to update or duplicate content.';
+    }
+    else {
+      $node = $storage->create(geo_starter_article_values($payload, $references, (int) $actor->id()));
+      $node->setUnpublished();
+      $node->set('moderation_state', 'draft');
+      $node->setNewRevision(true);
+      $node->setRevisionUserId((int) $actor->id());
+      $node->setRevisionLogMessage(sprintf(
+        'Created from draft Article artifact %s; SHA-256: %s.',
+        $payload['entityUuid'],
+        $artifactFingerprint,
+      ));
+      $violations = $node->validate();
+      if ($violations->count() > 0) {
+        $importErrors = array_map(
+          static fn ($item): string => sprintf('%s: %s', $item->getPropertyPath(), $item->getMessage()),
+          iterator_to_array($violations),
+        );
+      }
+      elseif ($apply) {
+        $node->save();
+      }
+    }
+  }
+}
+finally {
+  $accountSwitcher->switchBack();
+}
+
+if ($importErrors !== []) {
+  geo_starter_import_fail($importErrors, 1);
 }
 
 if (!$apply) {
-  $accountSwitcher->switchBack();
   fwrite(STDOUT, sprintf(
-    "DRY RUN: artifact uuid=%s sha256=%s is valid, references are viewable by actor uid %d, create access is allowed, and UUID is unused.\n",
+    "DRY RUN: artifact uuid=%s sha256=%s is valid, references and content_format are accessible to actor uid %d, create and draft validation passed, and UUID is unused.\n",
     $payload['entityUuid'],
     $artifactFingerprint,
     $actor->id(),
@@ -60,25 +97,6 @@ if (!$apply) {
   return;
 }
 
-$node = $storage->create(geo_starter_article_values($payload, $references, (int) $actor->id()));
-$node->setUnpublished();
-$node->set('moderation_state', 'draft');
-$node->setNewRevision(true);
-$node->setRevisionUserId((int) $actor->id());
-$node->setRevisionLogMessage(sprintf(
-  'Created from draft Article artifact %s; SHA-256: %s.',
-  $payload['entityUuid'],
-  $artifactFingerprint,
-));
-$violations = $node->validate();
-if ($violations->count() > 0) {
-  geo_starter_import_fail(array_map(
-    static fn ($item): string => sprintf('%s: %s', $item->getPropertyPath(), $item->getMessage()),
-    iterator_to_array($violations),
-  ), 1);
-}
-$node->save();
-$accountSwitcher->switchBack();
 fwrite(STDOUT, sprintf(
   "CREATED: Article %d uuid=%s artifact_sha256=%s as unpublished moderation state draft.\n",
   $node->id(),
@@ -100,8 +118,19 @@ function geo_starter_import_actor(int $actorUid): \Drupal\user\UserInterface {
   return $actor;
 }
 
-/** @return array<string,list<int>> */
-function geo_starter_resolve_article_references(array $payload, \Drupal\Core\Session\AccountInterface $actor): array {
+/** @param list<string> $errors */
+function geo_starter_check_text_format_access(\Drupal\Core\Session\AccountInterface $actor, array &$errors): void {
+  $format = \Drupal::entityTypeManager()->getStorage('filter_format')->load('content_format');
+  if ($format === null || !$format->access('use', $actor)) {
+    $errors[] = 'The selected actor is not allowed to use text format content_format.';
+  }
+}
+
+/**
+ * @param list<string> $errors
+ * @return array<string,list<int>>
+ */
+function geo_starter_resolve_article_references(array $payload, \Drupal\Core\Session\AccountInterface $actor, array &$errors): array {
   $targets = [
     'field_topic' => ['taxonomy_term', ['topic']],
     'field_audience' => ['taxonomy_term', ['audience']],
@@ -116,7 +145,8 @@ function geo_starter_resolve_article_references(array $payload, \Drupal\Core\Ses
       $entities = \Drupal::entityTypeManager()->getStorage($entityType)->loadByProperties(['uuid' => $uuid]);
       $entity = reset($entities);
       if ($entity === false || !in_array($entity->bundle(), $bundles, true) || !$entity->access('view', $actor)) {
-        geo_starter_import_fail(["$field reference $uuid is unresolved or has the wrong bundle."], 1);
+        $errors[] = "$field reference $uuid is unresolved or has the wrong bundle.";
+        continue;
       }
       $resolved[$field][] = (int) $entity->id();
     }

@@ -6,19 +6,20 @@ GEO Starter is a Drupal CMS site-template recipe, not a module bundle, theme-onl
 
 The 80% path for working with this repository:
 
-- **Install a site from it:** `tools/quickstart.sh my-site 1.2.0` (or the
+- **Install a site from it:** `tools/quickstart.sh my-site 1.3.0` (or the
   manual steps in `docs/INSTALL.md`). `composer require drupal/geo_starter`
   does NOT work — site templates are not served by the packages.drupal.org
   Composer facade.
 - **Layout:** `recipe.yml` (recipes/modules/config actions) · `config/`
-  (176 exported config files; no `uuid:`/`_core:` keys — keep it that way) ·
+  (177 exported config files; no `uuid:`/`_core:` keys — keep it that way) ·
   `content/` (default content with `_meta.depends` graphs) · `tools/`
-  (dev scripts) · `docs/` (the user-facing doc set; `docs/plans/` is
-  internal history, export-ignored).
+  (dev scripts) · `tests/` (contract & linter tests) · `docs/` (the user-facing
+  doc set; `docs/plans/` is internal history, export-ignored).
 - **Content model:** Service, Answer, Article, Evidence Source node types;
-  Topic + Audience vocabularies; ten section bundles on `field_sections`
-  (all three content node types). Map: `docs/AUTHORING_MODEL.md`,
-  `docs/SCHEMA_MAP.md`. Machine-readable twin (for AI agents):
+  Topic + Audience vocabularies; ten-bundle section library on `field_sections`
+  (8 top-level bundles on Service, 6 on Article, 2 on Answer, plus 2 child
+  bundles). Map: `docs/AUTHORING_MODEL.md`, `docs/SCHEMA_MAP.md`,
+  `docs/ACCESS_POLICY_AND_MEASUREMENT.md`. Machine-readable twin (for AI agents):
   `docs/api/content-model.schema.json` (generated from `config/`, drift-guarded
   via `tools/generate-content-model-schema.php --check`) + `docs/api/openapi.yaml`.
 - **Working as an AI agent with a site built from this recipe:**
@@ -39,15 +40,21 @@ The 80% path for working with this repository:
   Additive-only within 1.x — never delete/retype fields (contract in
   `README.md`).
 - **Validate before any commit that touches `config/` or `content/`:**
-  `python3 tools/content-graph-lint.py` (depends completeness + acyclicity +
-  placed-component config coverage) and `composer validate --strict`. CI
-  (`.github/workflows/ci.yml`, export-ignored) runs these plus the full YAML
-  parse, the MCP-residue gate (`tools/mcp-residue-check.py`), and the schema
-  drift guard (`tools/generate-content-model-schema.php --check`) on every
-  GitHub push/PR (the drupalcode remote has no CI mirror yet). Config/content
-  changes additionally require re-running the
-  released-artifact install proof before a release
-  (`docs/RELEASE_CHECKLIST.md`) — do not skip it because the lint is green.
+  `python3 tests/test-content-graph-lint.py`, `python3 tools/content-graph-lint.py`
+  (depends completeness + acyclicity + placed-component config coverage +
+  resolvability/type agreement + duplicate-UUID check),
+  `python3 tests/test-sample-content-audit.py`,
+  `python3 tools/sample-content-audit.py`, `python3 tests/schema-contracts.py`,
+  `bash tests/draft-article-contract.sh`, and `composer validate --strict`. Both
+  GitHub Actions (`.github/workflows/ci.yml`) and canonical GitLab CI
+  (`.gitlab-ci.yml`, both export-ignored) run the identical validation suite,
+  including full YAML parse, OpenAPI validation, the MCP-residue gate
+  (`tools/mcp-residue-check.py`), exported doc link check
+  (`tools/exported-doc-link-check.py`), and the schema drift guard
+  (`tools/generate-content-model-schema.php --check`). Config/content changes
+  additionally require re-running the released-artifact install proof before a
+  release (`docs/RELEASE_CHECKLIST.md`) — do not skip it because the lint is
+  green.
 
 ## Product Boundaries
 

@@ -18,13 +18,13 @@ GEO Starter is not Marketplace-ready yet.
   documented future work requiring node templates.
 - Four component-composed Canvas sample pages ship (homepage, migration
   landing, topic hub, campaign), built from stock Mercury SDCs and validated
-  2026-06-07 against `drupal/canvas` 1.5.0 + `drupal/mercury` 1.0.5 on a
-  fresh composer-built Drupal CMS install. The recipe ships
+  2026-12-07 against `drupal/canvas` 1.13.0 + `drupal/mercury` 1.0.5 on a
+  fresh composer-built Drupal CMS 2.2.10 (core 11.4.14) install. The recipe ships
   `canvas.component.*` config for every component the trees use (the
   byte/haven site-template pattern) because Canvas's component-config
   auto-generation is install-stack-dependent and, on current stacks, runs
   after recipe content import. Bounded risk: the recipe caps the Canvas/Mercury minors it accepts
-  (`drupal/canvas >=1.4 <1.6`, `drupal/mercury >=1.0.5 <1.1`) to the
+  (`drupal/canvas >=1.11 <1.14`, `drupal/mercury >=1.0.5 <1.1`) to the
   validated range, so a newer minor that changes component prop schemas
   cannot silently invalidate the committed trees and shipped configs —
   Mercury 1.0.5's new required `overlay_opacity` CTA prop is the precedent
@@ -99,11 +99,12 @@ GEO Starter is not Marketplace-ready yet.
   be treated as persistent and changes should retain redirects; a different
   stable-identifier scheme would be a 2.0 decision.
 - The starter ships sitemap and canonical foundations, not a production
-  crawler control plane. It has no per-bot allow/deny policy matrix, log-based
-  verification, Search Console evidence, or deployed synthetic checks for
-  canonical/robots/sitemap/JSON-LD drift. Those operational controls—and the
-  decision to allow search crawling separately from model training—belong to
-  each deployed site.
+  crawler control plane. It has no runtime per-bot allow/deny policy matrix,
+  log-based verification, Search Console evidence, or deployed synthetic checks
+  for canonical/robots/sitemap/JSON-LD drift. Those operational controls—and
+  the decision to allow search crawling separately from model training—belong
+  to each deployed site; see `docs/ACCESS_POLICY_AND_MEASUREMENT.md` for the
+  operator runbook.
 - Accessibility, responsive, performance, and cache behavior have not completed
   full release gates. A WS-F spot-check (2026-06-07) passed on the two public
   surfaces carrying WS-B markup (homepage + Service page): keyboard walks with a
@@ -118,21 +119,26 @@ GEO Starter is not Marketplace-ready yet.
   alphas/betas remain uncovered, and the Marketplace privacy/security
   attestations below are still outstanding. Report suspected vulnerabilities
   per `SECURITY.md`, not the public issue queue.
-- The coordinated 1.2 release proof passed on 2026-07-21: default `stable`
-  Composer floor, the published Drupal.org `geo_starter_jsonld 1.2.0` dist
-  zip, an exact candidate archive plus public-tag/default-quickstart proof,
-  JSON-LD probe 23/23, content-graph-lint OK, public HTTP checks, and the
-  draft-only Article contract — see `docs/VALIDATION.md`.
+- The `1.3.0` release archive proof passed on 2026-12-08: default `stable`
+  Composer floor on Drupal CMS `2.2.10` / core `11.4.14` / Canvas `1.13.0` /
+  Mercury `1.0.5` / published `geo_starter_jsonld` `1.2.0`, `composer audit`
+  zero advisories, JSON-LD probe 23/23, offline schema.org domain check 0/0 on
+  all 4 node types, `jsonapi.settings: read_only` + `POST` 405, rendered
+  `<table>` and `<time datetime>`, live draft-Article CLI dry-run/`--apply`/
+  duplicate-refusal, and 5-page Lighthouse 13.4.1 `agentic-browsing` +
+  accessibility (100/100, CLS 0) — see `docs/VALIDATION.md`.
 
 ## Canvas Component-Version Pins (known fragility)
 
 The shipped `canvas.page_region.*` configs pin exact component-version
 hashes, and canvas recomputes those hashes from current core schema data at
-install time. The `1.2.0` pins match core 11.4.4; a future
-core change — or an install context that alters the hash inputs, such as a
-non-English install language (drupal_cms #3573892) — can re-trigger a
-canvas #3563959-class version mismatch (`OutOfRangeException` from
-`assertVersionExists()` on every HTML page) until canvas supports
+install time. The `1.3.0` pins match core `11.4.14` and Canvas `1.13.0`
+(all 11/11 `active_version` hashes match; Canvas `1.13.0` automatically
+normalizes `component_tree` keys and fills `derived_schema_metadata` on
+install). A future core change — or an install context that alters the hash
+inputs, such as a non-English install language (drupal_cms #3573892) — can
+re-trigger a canvas #3563959-class version mismatch (`OutOfRangeException`
+from `assertVersionExists()` on every HTML page) until canvas supports
 version-less recipe placements (#3571366). If a fresh install hits this,
 check the project issue queue.
 
@@ -151,9 +157,13 @@ running its known-broken installer.
   it cannot publish, update, archive, or delete. `drupal/mcp_server` now has
   an alpha release but no stable supported release; it remains outside the
   recipe and is not recommended as a base dependency.
-- No required `llms.txt`. It is only an optional community-proposal experiment
-  for the companion module; Google Search does not use it, including for its
-  generative search features, and it does not promise rankings or citations.
+- No default-enabled `/llms.txt` or WebMCP / `Accept: text/markdown` surface.
+  The companion module ships an opt-in `geo_starter_jsonld_llms` submodule,
+  which is **Axis A neutral** (Google Search does not use `llms.txt`, and
+  Ahrefs' May 2026 Web Analytics study of 137,210 domains found ~38K hosted an
+  `llms.txt` file and 97% of those received zero requests) and a low-cost **Axis B** option for documentation/knowledge
+  surfaces or Lighthouse 13.3+ Agentic Browsing checks; it is never required by
+  `recipe.yml` and promises no rankings or citations.
 - No guaranteed AI citations, rankings, rich results, or answer-engine placement.
 
 ## Marketplace Blockers

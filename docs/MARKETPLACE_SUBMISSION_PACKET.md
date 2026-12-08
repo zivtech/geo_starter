@@ -1,16 +1,18 @@
 # Marketplace Submission Packet
 
 **Status:** Not ready for submission
-**Last reviewed:** 2026-07-21 (for `1.2.0`)
+**Last reviewed:** 2026-12-08 (for `1.3.0` candidate)
 
 ## Submission Position
 
-GEO Starter `1.2.0` is published stable as a Drupal.org Community project. Its
-exact public-tag/default-quickstart gate, release node, packaged archives,
-release-history feed, and live project-page update are verified. Marketplace
-readiness is a separate next track: the remaining gates are design/theme
-proof, accessibility/performance/responsive evidence, a preview URL, and
-named ownership/support commitments.
+GEO Starter `1.2.0` is the latest published stable release on Drupal.org as a
+Community project (with `1.3.0` prepared for release; see
+`docs/RELEASE_CHECKLIST.md`). The `1.2.0` exact public-tag/default-quickstart
+gate, release node, packaged archives, release-history feed, and live
+project-page update are verified. Marketplace readiness is a separate next
+track: the remaining gates are design/theme proof,
+accessibility/performance/responsive evidence, a preview URL, and named
+ownership/support commitments.
 
 Do not submit until every blocker below is resolved.
 
@@ -28,7 +30,7 @@ Do not submit until every blocker below is resolved.
 
 | Material | Status | File/location |
 | --- | --- | --- |
-| Package repo | Ready | This repository and the published stable [1.2.0 release](https://www.drupal.org/project/geo_starter/releases/1.2.0). |
+| Package repo | Ready | This repository and the latest published stable release ([1.2.0](https://www.drupal.org/project/geo_starter/releases/1.2.0); `1.3.0` pending tag/release node). |
 | Listing copy | Draft | `docs/PROJECT_PAGE_DRAFT.md` mirrors the verified live Community project page. A Marketplace adaptation still needs final proposal review. |
 | Install docs | Ready | `docs/INSTALL.md` (verified released-artifact path). |
 | Limitations | Ready | `docs/LIMITATIONS.md`. |

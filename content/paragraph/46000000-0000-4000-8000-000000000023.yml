@@ -10,7 +10,7 @@ default:
       value: true
   field_section_step_name:
     -
-      value: 'Submit the demo application'
+      value: 'Submit the assistance application'
   field_section_step_text:
     -
       value: 'Start the online form and answer the questions about your household and the help you need.'

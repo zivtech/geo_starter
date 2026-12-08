@@ -171,4 +171,5 @@ ranking, or citation.
 | Optional (experimental) MCP add-on | `docs/OPTIONAL_MCP.md` |
 | Authoring lanes (Canvas vs Paragraphs) | `docs/AUTHORING_MODEL.md` |
 | Schema.org mapping | `docs/SCHEMA_MAP.md` |
+| Access policy & measurement (Axis C) | `docs/ACCESS_POLICY_AND_MEASUREMENT.md` |
 | Installed-project handoff template | `docs/INSTALLED_PROJECT_AGENT_HANDOFF.md` |

@@ -36,10 +36,14 @@ jobs:
           files = sorted(glob.glob('config/**/*.yml', recursive=True)
                          + glob.glob('content/**/*.yml', recursive=True)
                          + glob.glob('docs/api/*.yaml') + ['recipe.yml'])
+          if not files:
+              print('No YAML files found to validate.')
+              sys.exit(1)
           bad = 0
           for f in files:
               try:
-                  yaml.safe_load(open(f))
+                  with open(f, encoding='utf-8') as fh:
+                      yaml.safe_load(fh)
               except Exception as e:
                   bad += 1
                   print(f'{f}: {e}')
@@ -56,8 +60,12 @@ jobs:
       - name: OpenAPI document is semantically valid
         run: openapi-spec-validator docs/api/openapi.yaml
 
-      - name: content-graph-lint (depends complete, acyclic, components shipped)
-        run: python3 tools/content-graph-lint.py
+      - name: content-graph-lint (depends complete, acyclic, components shipped, resolved)
+        run: |
+          python3 tests/test-content-graph-lint.py
+          python3 tools/content-graph-lint.py
+          python3 tests/test-sample-content-audit.py
+          python3 tools/sample-content-audit.py
 
       - name: MCP residue gate (shipped artifact)
         run: python3 tools/mcp-residue-check.py

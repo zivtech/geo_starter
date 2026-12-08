@@ -35,7 +35,7 @@ default:
       langcode: en
   field_credibility_note:
     -
-      value: 'Fictional FAQ source; the starter does not claim broad FAQ rich-result eligibility.'
+      value: 'Demo City guidance explaining written appeal deadlines, supporting documentation, and how denied applications are reconsidered.'
       format: content_format
   field_publication_date:
     -

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lint the recipe's content/ dependency graph.
 
-Three invariants, enforced at authoring time (run from the repo root or pass
+Four invariants, enforced at authoring time (run from the repo root or pass
 the content dir as the first argument):
 
 1. Completeness — every `entity: <uuid>` reference inside a file's field
@@ -26,6 +26,11 @@ the content dir as the first argument):
    entirely — canvas #3591658), so a missing shipped config fails
    canvas_page import validation with "config does not exist"
    (1.0.0-beta1 defect #2, found 2026-06-07).
+4. Resolvability & type agreement — every UUID declared in `_meta.depends`
+   must resolve to a shipped file in content/ whose `_meta.entity_type`
+   matches the declared type, unless its declared type is in EXTERNAL_TYPES
+   (core-provided entities such as `user`). Duplicate `_meta.uuid` values
+   across files also fail loudly.
 
 Dev-only tool: not executed by `drush recipe` / `site:install`.
 Exit 0 = clean; exit 1 = violations printed.
@@ -36,11 +41,17 @@ import sys
 
 import yaml
 
+# Core-provided entity types that legitimately exist outside content/
+# (for example, user 0/1 created by site:install).
+EXTERNAL_TYPES = frozenset({'user'})
+
 root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     os.path.dirname(__file__), '..', 'content')
 root = os.path.abspath(root)
 
 graph = {}
+depends_meta = {}
+entity_types = {}
 labels = {}
 problems = []
 
@@ -75,13 +86,26 @@ repo = os.path.dirname(root)
 component_refs = {}  # component_id -> set of repo-relative referencing files
 
 for path in sorted(glob.glob(root + '/**/*.yml', recursive=True)):
-    data = yaml.safe_load(open(path))
+    with open(path, encoding='utf-8') as fh:
+        data = yaml.safe_load(fh)
     if not isinstance(data, dict) or '_meta' not in data:
         continue
-    uuid = data['_meta']['uuid']
-    depends = (data['_meta'].get('depends') or {})
+    meta = data['_meta']
+    rel = os.path.relpath(path, root)
+    uuid = meta.get('uuid') if isinstance(meta, dict) else None
+    if not isinstance(uuid, str) or not uuid:
+        problems.append(f"MISSING UUID: {rel} does not declare a string _meta.uuid")
+        continue
+    if uuid in graph:
+        problems.append(
+            f"DUPLICATE UUID: {rel} declares _meta.uuid {uuid}, "
+            f"already declared by {labels[uuid]}")
+        continue
+    depends = (meta.get('depends') or {})
     graph[uuid] = set(depends)
-    labels[uuid] = os.path.relpath(path, root)
+    depends_meta[uuid] = dict(depends)
+    entity_types[uuid] = meta.get('entity_type')
+    labels[uuid] = rel
     for ref in iter_entity_refs(data.get('default', {})):
         if ref not in depends:
             problems.append(
@@ -94,11 +118,31 @@ for path in sorted(glob.glob(root + '/**/*.yml', recursive=True)):
         component_refs.setdefault(cid, set()).add(
             os.path.relpath(path, repo))
 
+if not graph:
+    problems.append(f"EMPTY CONTENT DIR: no entities found in {root}")
+
+# Resolvability & type agreement (invariant 4).
+for uuid in sorted(depends_meta):
+    for dep_uuid, dep_type in sorted(depends_meta[uuid].items()):
+        if dep_uuid not in graph:
+            if dep_type in EXTERNAL_TYPES:
+                continue
+            problems.append(
+                f"UNRESOLVED DEPENDS: {labels[uuid]} declares _meta.depends "
+                f"{dep_uuid} ({dep_type}) which does not exist in {root}")
+        elif entity_types[dep_uuid] != dep_type:
+            problems.append(
+                f"DEPENDS TYPE MISMATCH: {labels[uuid]} declares {dep_uuid} "
+                f"as '{dep_type}' but {labels[dep_uuid]} has entity_type "
+                f"'{entity_types[dep_uuid]}'")
+
 # Component-config coverage (invariant 3).
 config_dir = os.path.join(repo, 'config')
 if os.path.isdir(config_dir):
     for path in sorted(glob.glob(config_dir + '/canvas.page_region.*.yml')):
-        for cid in iter_component_ids(yaml.safe_load(open(path))):
+        with open(path, encoding='utf-8') as fh:
+            region_data = yaml.safe_load(fh)
+        for cid in iter_component_ids(region_data):
             component_refs.setdefault(cid, set()).add(
                 os.path.relpath(path, repo))
     for cid in sorted(component_refs):
@@ -152,5 +196,5 @@ if problems:
 
 print(f"content-graph-lint: OK — {len(graph)} entities, "
       f"{sum(len(v) for v in graph.values())} depends edges, no cycles, "
-      "all field entity-refs declared, "
+      "all field entity-refs declared, all depends resolved, "
       f"{len(component_refs)} placed components all have shipped configs.")

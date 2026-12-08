@@ -13,5 +13,5 @@ default:
       value: 'How long does a decision take?'
   field_section_answer:
     -
-      value: 'Most demo applications are reviewed within five business days.'
+      value: 'Most Demo City assistance applications are reviewed within five business days.'
       format: content_format

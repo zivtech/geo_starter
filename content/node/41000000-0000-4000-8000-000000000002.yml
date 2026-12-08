@@ -9,9 +9,6 @@ _meta:
     1f67ce47-1fbb-4892-8c4c-5b6b0f122404: taxonomy_term
     7763e035-f28f-44a7-b5ae-289c26a78e3e: taxonomy_term
     2dba0288-b9b6-41f7-b12f-3d6750756a87: taxonomy_term
-    c9395a5d-3462-4db9-bfb4-70042f1b4a36: taxonomy_term
-    a4a3e9ce-b781-4ee1-92a9-4ccba3217bc8: taxonomy_term
-    8463ae30-23c1-41d3-a031-3a57fa7cb537: taxonomy_term
     40000000-0000-4000-8000-000000000002: node
 default:
   revision_uid:
@@ -51,12 +48,12 @@ default:
       entity: 7763e035-f28f-44a7-b5ae-289c26a78e3e
   field_eligibility:
     -
-      value: 'This fictional demo service is for property owners, tenants with authorization, licensed contractors, and public-record requesters.'
+      value: '<p>Open to property owners, authorized tenants, licensed contractors, and public-record requesters in Demo City. See <a href="/how-do-i-request-permit-records">how to request permit records</a> for required property details.</p>'
       format: content_format
   field_next_action:
     -
       uri: 'https://example.org/demo-city/request-permit-record'
-      title: 'Request a demo permit record'
+      title: 'Request a permit record'
       options: {  }
   field_problem_solved:
     -
@@ -80,5 +77,5 @@ default:
       value: '2026-05-08'
   field_summary:
     -
-      value: 'A procedural service page showing required details, expected costs, and how records staff review requests.'
+      value: 'See what property details to provide, expected copy fees, and how Demo City records staff process permit requests.'
       format: content_format

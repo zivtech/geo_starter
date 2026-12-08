@@ -12,5 +12,5 @@ default:
   field_section_heading:
     - value: 'How this answer is kept current'
   field_section_body:
-    - value: '<p>This fictional demo answer is reviewed on a fixed cadence and cites the same evidence sources as the services it supports, so the eligibility summary above stays traceable to one governed place.</p>'
+    - value: '<p>Demo City staff review these eligibility criteria on a regular schedule against the same program guides cited on the assistance service pages, so updates stay consistent across every page.</p>'
       format: content_format

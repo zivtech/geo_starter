@@ -6,8 +6,8 @@ are apply-once configuration artifacts, and no upgrade or migration path ships.
 
 ## Requirements
 
-- A fresh Drupal CMS project (Drupal 11; validated on Drupal CMS 2.1.3 /
-  core 11.4.4).
+- A fresh Drupal CMS project (Drupal 11; validated on Drupal CMS 2.2.10 /
+  core 11.4.14).
 - Composer configured for Drupal packages (the drupal/cms project template
   already is).
 - PHP per the required packages (Canvas requires PHP 8.3+).
@@ -19,11 +19,12 @@ are apply-once configuration artifacts, and no upgrade or migration path ships.
   if your CLI limit is low.
 - All direct dependencies in a tagged release resolve at the default `stable`
   Composer minimum-stability floor — no stability override is permitted. The
-  `1.2.0` pair was proven after `geo_starter_jsonld` 1.2.0 was published.
+  `1.3.0` candidate was proven 2026-12-08 against published `geo_starter_jsonld`
+  1.2.0 and `drupal/cms` 2.2.10.
 
 Required packages are declared in `composer.json`:
 
-- `drupal/canvas` (`>=1.4 <1.6`)
+- `drupal/canvas` (`>=1.11 <1.14`)
 - `drupal/drupal_cms_admin_ui` (`^2`)
 - `drupal/drupal_cms_media` (`^2`)
 - `drupal/drupal_cms_privacy_basic` (`^2`)
@@ -62,7 +63,7 @@ attempting the known-broken installer.
 verify loop and `docs/api/` for the versioned machine-readable content model.
 
 The manual steps below are reference/diagnostic instructions for the stable
-`1.2.0` pair, not an alternate one-command path:
+`1.3.0` pair, not an alternate one-command path:
 
 ```bash
 composer create-project drupal/cms my-site
@@ -72,14 +73,14 @@ cd my-site
 # the Drupal CMS installer adds them at install time, so the manual
 # path must require them at the project root:
 composer require 'drupal/geo_starter_jsonld:^1.2' \
-  'drupal/canvas:>=1.4 <1.6' 'drupal/mercury:>=1.0.5 <1.1' \
+  'drupal/canvas:>=1.11 <1.14' 'drupal/mercury:>=1.0.5 <1.1' \
   'drupal/paragraphs:^1.20' 'drupal/entity_reference_revisions:^1.14' \
   'drupal/office_hours:^1.29' 'drupal/simple_sitemap:^4.2' \
   'drupal/drupal_cms_admin_ui:^2' 'drupal/drupal_cms_media:^2' \
   'drupal/drupal_cms_privacy_basic:^2' 'drupal/drupal_cms_seo_basic:^2'
 
 # Place the recipe at the release tag:
-git clone --branch 1.2.0 https://git.drupalcode.org/project/geo_starter.git recipes/geo_starter
+git clone --branch 1.3.0 https://git.drupalcode.org/project/geo_starter.git recipes/geo_starter
 rm -rf recipes/geo_starter/.git
 ```
 

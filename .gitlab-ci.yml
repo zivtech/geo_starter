@@ -1,9 +1,10 @@
 # Minimal validation pipeline for the geo_starter Site recipe.
 # Database-free by design: recipes are config+content artifacts, so the
-# high-value gates are structural (YAML syntax, content dependency graph,
-# composer manifest, MCP residue, schema drift). A full install test is a
+# high-value gates are structural (YAML syntax, JSON Schema & draft-Article
+# contracts, OpenAPI validity, content dependency graph, composer manifest,
+# MCP residue, exported doc links, schema drift). A full install test is a
 # deliberate non-goal here — see docs/RELEASE_CHECKLIST.md for the manual
-# acceptance run. Gate parity: these are the same checks
+# acceptance run. Gate parity: these are the exact checks
 # .github/workflows/ci.yml runs; drupalcode is the canonical remote, so a
 # gate that exists only on GitHub protects the wrong repository.
 
@@ -14,16 +15,45 @@ yaml-and-graph:
   stage: validate
   image: python:3.12-slim
   before_script:
-    - pip install --quiet pyyaml
-    # mcp-residue-check inspects the shipped artifact via `git archive`;
-    # the slim image has no git, and the fresh CI checkout needs
-    # safe.directory before a different-uid git will read it.
-    - apt-get update -qq && apt-get install -y -qq git > /dev/null
+    - pip install --quiet pyyaml jsonschema openapi-spec-validator
+    # mcp-residue-check and exported-doc-link-check inspect the shipped
+    # artifact via `git archive`; tests/schema-contracts.py and
+    # tests/draft-article-contract.sh invoke `php`. Installing minimal `php-cli`
+    # (without `php-mbstring`) also exercises the non-mbstring `/./su` length
+    # fallback in tools/draft-article-contract.php, while GitHub Actions covers
+    # `mb_strlen`. safe.directory is required before a different-uid git reads it.
+    - apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git php-cli > /dev/null
     - git config --global --add safe.directory "$CI_PROJECT_DIR"
   script:
-    - python3 -c "import glob,yaml; [yaml.safe_load(open(p)) for p in glob.glob('config/**/*.yml',recursive=True)+glob.glob('content/**/*.yml',recursive=True)+['recipe.yml']]; print('YAML OK')"
+    - |
+      python3 - <<'EOF'
+      import glob, sys, yaml
+      files = sorted(glob.glob('config/**/*.yml', recursive=True)
+                     + glob.glob('content/**/*.yml', recursive=True)
+                     + glob.glob('docs/api/*.yaml') + ['recipe.yml'])
+      if not files:
+          print('No YAML files found to validate.')
+          sys.exit(1)
+      bad = 0
+      for f in files:
+          try:
+              with open(f, encoding='utf-8') as fh:
+                  yaml.safe_load(fh)
+          except Exception as e:
+              bad += 1
+              print(f'{f}: {e}')
+      print(f'{len(files)} YAML files parsed, {bad} error(s)')
+      sys.exit(1 if bad else 0)
+      EOF
+    - python3 tests/schema-contracts.py
+    - bash tests/draft-article-contract.sh
+    - openapi-spec-validator docs/api/openapi.yaml
+    - python3 tests/test-content-graph-lint.py
     - python3 tools/content-graph-lint.py
+    - python3 tests/test-sample-content-audit.py
+    - python3 tools/sample-content-audit.py
     - python3 tools/mcp-residue-check.py
+    - python3 tools/exported-doc-link-check.py
 
 composer-validate:
   stage: validate
@@ -33,8 +63,9 @@ composer-validate:
 
 # symfony/yaml is installed in a side project, NOT via `composer require`
 # in the checkout: the recipe manifest declares drupal/* dependencies that
-# only resolve inside a parent Drupal project, so any require against it
-# fails here (same pattern as the GitHub workflow).
+# only resolve inside a parent Drupal project (no `repositories` entry here,
+# by design), so any require against it fails in CI (same pattern as the
+# GitHub workflow).
 schema-drift:
   stage: validate
   image: composer:2

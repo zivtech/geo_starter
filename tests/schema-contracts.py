@@ -48,8 +48,14 @@ def assert_draft_parity(
     payload: object,
     expected_valid: bool,
     label: str,
+    expected_php_code: int | None = None,
 ) -> None:
     schema_valid = not errors(validator, payload)
+    expected_code = (
+        expected_php_code
+        if expected_php_code is not None
+        else (0 if expected_valid else 1)
+    )
     with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8") as fixture:
         json.dump(payload, fixture, ensure_ascii=False)
         fixture.flush()
@@ -59,11 +65,11 @@ def assert_draft_parity(
             text=True,
             check=False,
         )
-    php_valid = php_result.returncode == 0
-    if schema_valid != expected_valid or php_valid != expected_valid:
+    if schema_valid != expected_valid or php_result.returncode != expected_code:
         raise AssertionError(
-            f"{label}: expected {expected_valid}; JSON Schema={schema_valid}, "
-            f"PHP={php_valid}; PHP output: {php_result.stderr.strip()}"
+            f"{label}: expected valid={expected_valid} (PHP exit {expected_code}); "
+            f"JSON Schema={schema_valid}, PHP exit={php_result.returncode}; "
+            f"PHP output: {php_result.stderr.strip()}"
         )
 
 
@@ -79,25 +85,63 @@ def with_review_url(valid: dict, uri: str) -> dict:
     return payload
 
 
-def draft_dynamic_cases(valid: dict) -> list[tuple[str, dict, bool]]:
+def with_body_summary(valid: dict, summary: object) -> dict:
+    payload = copy.deepcopy(valid)
+    payload["body"]["summary"] = summary
+    return payload
+
+
+def without_optional_fields(valid: dict) -> dict:
+    payload = copy.deepcopy(valid)
+    payload.pop("field_author_name", None)
+    payload.pop("field_reviewed_by_name", None)
+    payload["body"].pop("summary", None)
+    return payload
+
+
+def draft_dynamic_cases(valid: dict) -> list[tuple[str, dict, bool, int | None]]:
     link = {"label": "Guidance", "uri": "https://example.org/guidance"}
     return [
-        ("associative UUID object", with_field(valid, "field_evidence_sources", {"primary": UUID}), False),
-        ("numeric-key UUID object", with_field(valid, "field_evidence_sources", {"0": UUID}), False),
-        ("associative reviewLinks object", with_field(valid, "reviewLinks", {"primary": link}), False),
-        ("numeric-key reviewLinks object", with_field(valid, "reviewLinks", {"0": link}), False),
-        ("year-zero date", with_field(valid, "field_publication_date", "0000-01-01"), False),
-        ("valid leap date", with_field(valid, "field_publication_date", "2000-02-29"), True),
-        ("invalid century leap date", with_field(valid, "field_publication_date", "1900-02-29"), False),
-        ("out-of-range URL port", with_review_url(valid, "https://example.org:99999/path"), False),
-        ("zero URL port", with_review_url(valid, "https://example.org:0/path"), False),
-        ("noncanonical URL port", with_review_url(valid, "https://example.org:080/path"), False),
-        ("invalid URL percent escape", with_review_url(valid, "https://example.org/%ZZ"), False),
-        ("terminal URL line feed", with_review_url(valid, "https://example.org/path\n"), False),
-        ("non-ASCII URL port", with_review_url(valid, "https://example.org:١/path"), False),
-        ("embedded URL credentials", with_review_url(valid, "https://user@example.org/path"), False),
-        ("maximum valid URL port", with_review_url(valid, "https://example.org:65535/path?q=a%20b#review"), True),
-        ("minimal absolute URL", with_review_url(valid, "http://localhost"), True),
+        # Reader-level JSON array vs object checks (exit 2 from geo_starter_read_draft_article).
+        ("associative UUID object", with_field(valid, "field_evidence_sources", {"primary": UUID}), False, 2),
+        ("numeric-key UUID object", with_field(valid, "field_evidence_sources", {"0": UUID}), False, 2),
+        ("associative reviewLinks object", with_field(valid, "reviewLinks", {"primary": link}), False, 2),
+        ("numeric-key reviewLinks object", with_field(valid, "reviewLinks", {"0": link}), False, 2),
+        # Schema-validation parity checks (exit 0 valid, exit 1 invalid).
+        ("year-zero date", with_field(valid, "field_publication_date", "0000-01-01"), False, None),
+        ("impossible publication date", with_field(valid, "field_publication_date", "2026-02-30"), False, None),
+        ("impossible reviewed date", with_field(valid, "field_reviewed_date", "2026-02-30"), False, None),
+        ("valid leap date", with_field(valid, "field_publication_date", "2000-02-29"), True, None),
+        ("invalid century leap date", with_field(valid, "field_publication_date", "1900-02-29"), False, None),
+        ("empty author name", with_field(valid, "field_author_name", ""), False, None),
+        ("whitespace author name", with_field(valid, "field_author_name", "   \t\n "), False, None),
+        ("null author name", with_field(valid, "field_author_name", None), False, None),
+        ("empty reviewer name", with_field(valid, "field_reviewed_by_name", ""), False, None),
+        ("whitespace reviewer name", with_field(valid, "field_reviewed_by_name", "   "), False, None),
+        ("null reviewer name", with_field(valid, "field_reviewed_by_name", None), False, None),
+        ("omitted optional attribution and summary", without_optional_fields(valid), True, None),
+        ("empty body summary allowed in 1.0.0", with_body_summary(valid, ""), True, None),
+        ("multiline body summary allowed", with_body_summary(valid, "Line one.\nLine two."), True, None),
+        ("whitespace-only body summary", with_body_summary(valid, "   \t\n "), False, None),
+        ("single-newline body summary", with_body_summary(valid, "\n"), False, None),
+        ("C0 separator-only title (U+001C-U+001F)", with_field(valid, "title", "\u001c\u001d\u001e\u001f"), False, None),
+        ("Mongolian vowel separator-only title (U+180E)", with_field(valid, "title", "\u180e"), False, None),
+        ("C0 separator-only body summary (U+001F)", with_body_summary(valid, "\u001f"), False, None),
+        ("Mongolian vowel separator-only body summary (U+180E)", with_body_summary(valid, "\u180e"), False, None),
+        ("null body summary", with_body_summary(valid, None), False, None),
+        ("maxLength+1 title ending in newline", with_field(valid, "title", "a" * 255 + "\n"), False, None),
+        ("trailing-newline entityUuid", with_field(valid, "entityUuid", valid["entityUuid"] + "\n"), False, None),
+        ("trailing-newline evidence source UUID", with_field(valid, "field_evidence_sources", [UUID + "\n"]), False, None),
+        ("null evidence sources list", with_field(valid, "field_evidence_sources", None), False, None),
+        ("out-of-range URL port", with_review_url(valid, "https://example.org:99999/path"), False, None),
+        ("zero URL port", with_review_url(valid, "https://example.org:0/path"), False, None),
+        ("noncanonical URL port", with_review_url(valid, "https://example.org:080/path"), False, None),
+        ("invalid URL percent escape", with_review_url(valid, "https://example.org/%ZZ"), False, None),
+        ("terminal URL line feed", with_review_url(valid, "https://example.org/path\n"), False, None),
+        ("non-ASCII URL port", with_review_url(valid, "https://example.org:١/path"), False, None),
+        ("embedded URL credentials", with_review_url(valid, "https://user@example.org/path"), False, None),
+        ("maximum valid URL port", with_review_url(valid, "https://example.org:65535/path?q=a%20b#review"), True, None),
+        ("minimal absolute URL", with_review_url(valid, "http://localhost"), True, None),
     ]
 
 
@@ -199,8 +243,8 @@ def draft_article_contract() -> None:
         assert_draft_parity(validator, payload, expected_valid, name)
 
     valid = json.loads((examples / "draft-article.valid.json").read_text(encoding="utf-8"))
-    for label, payload, expected_valid in draft_dynamic_cases(valid):
-        assert_draft_parity(validator, payload, expected_valid, label)
+    for label, payload, expected_valid, expected_php_code in draft_dynamic_cases(valid):
+        assert_draft_parity(validator, payload, expected_valid, label, expected_php_code)
 
 
 def main() -> None:

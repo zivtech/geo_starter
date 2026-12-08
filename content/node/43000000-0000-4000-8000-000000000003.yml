@@ -11,8 +11,6 @@ _meta:
     40000000-0000-4000-8000-000000000004: node
     41000000-0000-4000-8000-000000000004: node
     41000000-0000-4000-8000-000000000003: node
-    15354b34-fe0b-4470-8f1f-8b5f1dddfa0f: taxonomy_term
-    a9e3da47-2d20-45c4-b312-f600adbabbb1: taxonomy_term
     42000000-0000-4000-8000-000000000004: node
     42000000-0000-4000-8000-000000000006: node
 default:
@@ -67,7 +65,7 @@ default:
       value: 'Demo Services Editorial Review'
   body:
     -
-      value: 'When a page cites more than one source, editors should make the claim, source, and last review date visible. This fictional article shows how related answers and evidence sources can support that workflow.'
+      value: '<p>Complex public programs often draw from both a general benefits handbook and a department-specific policy or fee schedule. Demo City editors list every governing document visibly on the page with its review date, and point residents to dedicated answers when eligibility, fee, or appeal rules come from separate authorities.</p>'
       format: content_format
       summary: ''
   field_related_answers:
@@ -83,5 +81,5 @@ default:
       value: '2026-05-05'
   field_summary:
     -
-      value: 'A sample governance article for editors who need to keep source-backed claims understandable.'
+      value: 'Editorial guidance for citing multiple policies, schedules, and review dates clearly on Demo City service pages.'
       format: content_format

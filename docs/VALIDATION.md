@@ -1,9 +1,10 @@
 # Validation
 
-> **Current release evidence: see "1.2.0 Public Tag + Default Quickstart
-> Proof (2026-07-21)" and the preceding candidate proof it closes.** The exact
-> public tag installs with its no-version-argument quickstart at the default
-> stable floor and resolves the real published companion artifact. The earlier
+> **Current release evidence: see "1.3.0 Pre-Tag Candidate Proof (2026-12-08)"
+> below for the current working candidate, and "1.2.0 Public Tag + Default
+> Quickstart Proof (2026-07-21)" for the latest published tag.** The post-tag
+> public-tag/default-quickstart run for `1.3.0` is a separate pre-release-node
+> gate executed immediately after pushing the `1.3.0` tag. The earlier
 > 2026-07-20 section is a local-path preflight only. The "Stable 1.1.0
 > Released-Artifact Proof + Fresh-Install
 > Regression (2026-07-15)" remains the prior-release record. The "Stable
@@ -16,6 +17,96 @@
 > install-breaking defects. Earlier sections are kept as history; in particular,
 > everything before "Corrected-Taxonomy Acceptance Proof (2026-05-29)" predates
 > the corrected taxonomy and does **not** reflect the shipping model.
+
+## 1.3.0 Pre-Tag Candidate Proof (2026-12-08)
+
+Validated in a clean default-stability (`stable` floor) Drupal CMS project
+built from `composer create-project drupal/cms` with the working `1.3.0`
+candidate recipe (`composer.json`, `recipe.yml`, `config/`, `content/`, `docs/`,
+`tools/`, `tests/`) on PHP `8.5.8`, Composer `2.10.2`, SQLite, Google Chrome
+`158.0.8127.108`, and Lighthouse `13.4.1`.
+
+### Resolved Package Versions & Security Audit
+
+- `composer audit`: **No security vulnerability advisories found.**
+- `drupal/cms`: `2.2.10`
+- `drupal/core`: `11.4.14`
+- `drupal/canvas`: `1.13.0` (under updated `>=1.11 <1.14` cap, required because
+  `drupal/cms 2.2.10` requires `drupal/canvas ^1.11`; the new floor also
+  excludes every version affected by `SA-CONTRIB-2026-065` / `SA-CONTRIB-2026-066`)
+- `drupal/mercury`: `1.0.5`
+- `drupal/geo_starter_jsonld`: `1.2.0` (published Drupal.org artifact)
+- `drupal/paragraphs`: `1.23.0`, `drupal/entity_reference_revisions`: `1.15.0`,
+  `drupal/office_hours`: `1.29.0`, `drupal/simple_sitemap`: `4.2.3`
+
+### Install, Canvas Compatibility, Routes, And Access Proof
+
+- `drush site:install` + `drush cron`: **Installation complete. (Admin)**, zero
+  errors.
+- **Canvas 1.13.0 parity:** All **11/11** shipped `canvas.component.*.yml`
+  `active_version` hashes matched live Canvas `1.13.0` exactly. On
+  `drush config:export`, Canvas `1.13.0` automatically normalizes
+  `canvas.page_region.mercury.{header,footer}` `component_tree` keys to
+  position-prefixed keys and populates `derived_schema_metadata` on SDC
+  components; keeping the shipped configs untouched validates cleanly at Canvas
+  `1.13.0` without rewriting `config/` (Canvas `1.11` and `1.12` were not
+  separately installed).
+- **HTTP route sweep:**
+  - `/` (`200`), `/geo-starter` (`301`), `/topics/benefits-and-assistance` (`200`),
+    `/migrate` (`200`), `/campaign/winter-utility-help` (`200`)
+  - `/apply-emergency-food-and-utility-assistance` (`200`),
+    `/who-can-apply-emergency-assistance` (`200`),
+    `/how-answer-hub-keeps-public-service-pages-reviewable` (`200`),
+    `/preparing-complete-assistance-application` (`200`),
+    `/what-do-when-service-page-cites-more-one-source` (`200`),
+    `/demo-city-benefits-guide` (`200`)
+  - `/sitemap.xml` (`200`, **26** `<loc>` URLs), `/jsonapi/node/service` (`200`),
+    `/llms.txt` (`404` — optional submodule not enabled by base recipe)
+- **Read-only JSON:API contract:** `drush config:get jsonapi.settings read_only`
+  → `true`; HTTP `POST /jsonapi/node/article` → **`405 Method Not Allowed`**.
+- **Rendered HTML on `/apply-emergency-food-and-utility-assistance`:**
+  `<table>` = `2` (new eligibility table + `office_hours` table), `<caption>` =
+  `1`, `<thead>` = `2`, `<tbody>` = `2`, `<th>` = `6`, `<td>` = `30`,
+  `<th scope>` = `0` (strictly within `filter.format.content_format` allowed
+  HTML), `<time datetime="2026-05-10">` = `1`, `<main>` = `1`,
+  `application/ld+json` = `1`, `klaro` cookie overlay references = `0`.
+- **`geo_starter_jsonld` acceptance probe:** **23 passed, 0 failed**.
+- **Offline `schema-domain-check.py` (all 4 node types):**
+  - Service (`/apply-emergency-food-and-utility-assistance`): `errors=0 warnings=0`
+  - Answer (`/who-can-apply-emergency-assistance`): `errors=0 warnings=0`
+  - Article (`/preparing-complete-assistance-application`): `errors=0 warnings=0`
+  - Evidence Source (`/demo-city-benefits-guide`): `errors=0 warnings=0`
+- **Live `import-draft-article.php` lifecycle:**
+  - Dry-run (including in-memory `$node->validate()` and `content_format` actor
+    access check inside `try/finally` `account_switcher`) → `DRY RUN` passed.
+  - `--apply` → created unpublished `Article 23` in `moderation_state: draft`.
+  - Anonymous `GET /jsonapi/node/article/53000000-0000-4000-8000-000000000001` →
+    **HTTP `403`**.
+  - Duplicate UUID `--apply` → **REFUSED (exit `1`)**.
+
+### 5-Page Stratified Lighthouse 13.4.1 (`agentic-browsing` + `accessibility`)
+
+Run on headless Chrome `158.0.8127.108` with Lighthouse `13.4.1` across the
+five stratified pages:
+
+| Page | Lighthouse Accessibility | Failed axe Audits | `agent-accessibility-tree` | `CLS` | `webmcp-*` (3 audits) | `llms-txt` |
+| --- | ---: | ---: | --- | ---: | --- | --- |
+| `/` | 100 | 0 | PASS | 0 | `notApplicable` | `notApplicable` |
+| `/apply-emergency-food-and-utility-assistance` | 100 | 0 | PASS | 0 | `notApplicable` | `notApplicable` |
+| `/who-can-apply-emergency-assistance` | 100 | 0 | PASS | 0 | `notApplicable` | `notApplicable` |
+| `/preparing-complete-assistance-application` | 100 | 0 | PASS | 0 | `notApplicable` | `notApplicable` |
+| `/demo-city-benefits-guide` | 100 | 0 | PASS | 0 | `notApplicable` | `notApplicable` |
+
+### Static Contract & Linter Suite
+
+All local gates passed: `composer validate --strict`, YAML parse,
+`tests/test-content-graph-lint.py` (11/11), `tools/content-graph-lint.py` (49
+entities, 117 resolved depends edges, 0 cycles), `tests/test-sample-content-audit.py`
+(8/8), `tools/sample-content-audit.py` (25/25 pages reachable, 0 non-evidence
+dead-end leaves, 1 compliant `<table>`, 0 meta-narration hits),
+`tests/schema-contracts.py`, `bash tests/draft-article-contract.sh`,
+`tools/generate-content-model-schema.php --check`, `tools/mcp-residue-check.py`,
+and `tools/exported-doc-link-check.py`.
 
 ## 1.2.0 Public Tag + Default Quickstart Proof (2026-07-21)
 
@@ -423,7 +514,7 @@ After the follow-up controlled-vocabulary and GEO readiness copy revisions on 20
 
 The controlled-vocabulary and GEO readiness follow-up was validated in a clean Drupal CMS DDEV project after commit `e72b881`.
 
-- Project path: `/Users/AlexUA_1/Documents/Codex/ddev-tests/geo_starter_acceptance_20260529152151`
+- Project path: `<local-ddev-workspace>/geo_starter_acceptance_20260529152151`
 - DDEV project: `geo-starter-152151`
 - Local URL: `https://geo-starter-152151.ddev.site`
 - Drupal CMS package: `drupal/cms` 2.1.2
@@ -485,7 +576,7 @@ JSON:API collection checks filtered by each draft probe title returned zero matc
 
 The GEO rename, basic Olivero public theme, and authoring configuration were validated in a clean Drupal CMS DDEV project:
 
-- Project path: `/Users/AlexUA_1/Documents/Codex/ddev-tests/geo_starter_acceptance_20260529134806`
+- Project path: `<local-ddev-workspace>/geo_starter_acceptance_20260529134806`
 - DDEV project: `geo-starter-134806`
 - Local URL: `https://geo-starter-134806.ddev.site`
 - Drupal CMS package: `drupal/cms` 2.1.2

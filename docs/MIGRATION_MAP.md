@@ -18,9 +18,10 @@ This map shows how common source CMS patterns can land in Drupal structures with
 | Evidence/source object | Evidence Source node | Fielded node | Required for visible citations and provenance. |
 | Reusable block/component | Canvas component or Paragraph bundle | Both lanes | Map by source intent, not by storage mechanics. |
 | Media asset | Drupal media | Shared | Preserve alt text, captions, and rights notes where available. |
+| PDF guide / document matrix | Native HTML (`<table>`, `section_step_list`, `geo_starter_section`) + Evidence Source | Structured node plus Paragraphs | Convert high-value tables, steps, and rules into native HTML on the canonical page while retaining an `evidence_source` link to the original download. |
 | Category/tag | Topic (subject), Audience | Structured fields | Normalize inherited taxonomy instead of copying clutter. |
 | Menu/navigation | Drupal menus/views/hubs | Shared | Use migration as a chance to simplify navigation. |
-| SEO metadata | Drupal CMS SEO defaults or later Metatag path | Deferred | Choose implementation after rendered metadata proof. |
+| SEO metadata | `drupal_cms_seo_basic` (Pathauto aliases, redirects, breadcrumbs) + `simple_sitemap`; Metatag not shipped (available via `drupal_cms_seo_tools`) | Shared | Aliases, redirects, breadcrumbs, and XML sitemap ship via `recipe.yml`; add `drupal_cms_seo_tools` if site-specific Metatag overrides are needed at launch. |
 | Redirects/slugs | Redirect plan and path aliases | Launch planning | Required for real migrations; doc-only in this starter. |
 
 ## Migrated-Like Sample Scenarios

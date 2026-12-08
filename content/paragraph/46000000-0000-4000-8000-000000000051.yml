@@ -16,5 +16,5 @@ default:
       value: warning
   field_section_body:
     -
-      value: '<p>Winter utility help applications close on March 31 in this fictional demo. If your water bill is past due, start before the window ends.</p>'
+      value: '<p>Winter utility help applications close on March 31. If your water bill is past due, review the <a href="/campaign/winter-utility-help">winter utility help notice</a> and apply before the window ends.</p>'
       format: content_format

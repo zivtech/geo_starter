@@ -11,8 +11,6 @@ _meta:
     40000000-0000-4000-8000-000000000003: node
     41000000-0000-4000-8000-000000000001: node
     41000000-0000-4000-8000-000000000004: node
-    aff6ee5a-d419-4940-92b8-3d9c8810f229: taxonomy_term
-    c9395a5d-3462-4db9-bfb4-70042f1b4a36: taxonomy_term
     051a0930-6e66-446b-a28f-fef4d5640bdc: taxonomy_term
     42000000-0000-4000-8000-000000000001: node
     42000000-0000-4000-8000-000000000002: node
@@ -76,7 +74,7 @@ default:
       entity: 051a0930-6e66-446b-a28f-fef4d5640bdc
   body:
     -
-      value: 'The article models a plain-language explainer that links out to service pages and reusable answers instead of duplicating every instruction.'
+      value: '<p>Submitting a complete packet on the first pass helps Demo City caseworkers review urgent requests without follow-up delays. Before starting an <a href="/apply-emergency-food-and-utility-assistance">emergency food and utility assistance request</a>, confirm your <a href="/what-documents-should-i-prepare-i-apply">required documents</a> and verify that names, addresses, and account numbers match across every attachment.</p><ul><li>Include a clear copy of photo identification and current Demo City proof of address.</li><li>Attach the full bill or shutoff notice rather than a cropped balance screenshot.</li><li>Note whether you need language interpretation or a disability accommodation up front.</li></ul>'
       format: content_format
       summary: ''
   field_related_answers:
@@ -94,5 +92,5 @@ default:
       value: '2026-05-03'
   field_summary:
     -
-      value: 'A demo explainer that connects application steps, required documents, and follow-up questions.'
+      value: 'Step-by-step checklist for gathering documents, verifying household details, and avoiding review delays on Demo City assistance applications.'
       format: content_format

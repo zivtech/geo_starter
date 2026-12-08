@@ -35,7 +35,7 @@ default:
       langcode: en
   field_credibility_note:
     -
-      value: 'Fictional program listing for sample community-program content.'
+      value: 'Current schedule of free Demo City neighborhood skills workshops, partner locations, and session registration dates.'
       format: content_format
   field_publication_date:
     -

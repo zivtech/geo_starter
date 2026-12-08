@@ -6,7 +6,6 @@ _meta:
   default_langcode: en
   depends:
     3dcd92ee-13c9-4da0-a525-92fbfc4216a5: taxonomy_term
-    a9e3da47-2d20-45c4-b312-f600adbabbb1: taxonomy_term
     051a0930-6e66-446b-a28f-fef4d5640bdc: taxonomy_term
     40000000-0000-4000-8000-000000000006: node
     40000000-0000-4000-8000-000000000003: node
@@ -43,7 +42,7 @@ default:
       langcode: en
   body:
     -
-      value: 'This answer is intentionally general. A real service would need jurisdiction-specific appeal rules and legal review.'
+      value: 'Submit your appeal in writing within the deadline listed on your decision letter, and attach any updated bills, proof of address, or documentation that addresses the denial reason.'
       format: content_format
       summary: ''
   field_audience:
@@ -57,7 +56,7 @@ default:
       entity: 051a0930-6e66-446b-a28f-fef4d5640bdc
   field_direct_answer:
     -
-      value: 'Yes. The fictional demo service includes an appeal step so editors can model how denial language, deadlines, and sources stay visible.'
+      value: 'Yes. Demo City residents can appeal a denied assistance application by submitting a written review request before the deadline on their decision notice.'
       format: content_format
   field_evidence_sources:
     -

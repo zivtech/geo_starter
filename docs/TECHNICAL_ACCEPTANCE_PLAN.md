@@ -1,9 +1,11 @@
 # Technical Acceptance Plan
 
-**Status:** Install, rendering, JSON-LD, sitemap, and access proofs passed for
-`1.0.0`; manual editor-UI evidence and the full accessibility/performance
-gates remain open (they block Marketplace, not the Community stable).
-**Last reviewed:** 2026-06-09 (for `1.0.0`)
+**Status:** Install, rendering, JSON-LD, sitemap, read-only JSON:API,
+draft-Article, and 5-page Lighthouse `13.4.1` proofs passed for `1.3.0` on
+Drupal CMS `2.2.10` / core `11.4.14` / Canvas `1.13.0` (2026-12-08); manual
+editor-UI evidence and the full WCAG 2.2 AA / performance Marketplace gates
+remain open.
+**Last reviewed:** 2026-12-08 (aligned with `1.3.0` proofs)
 
 Evidence for every "passed" line below is recorded in `docs/VALIDATION.md`.
 
@@ -52,6 +54,7 @@ Still open: manual editor UI create/edit/reorder browser evidence.
 ## Access And Security
 
 - Anonymous users can access only published public content. Passed (re-proof 2026-06-07).
+- `jsonapi.settings: read_only` is `true` and `POST /jsonapi/node/article` returns HTTP `405 Method Not Allowed`. Passed (Phase 0 smoke 2026-12-07).
 - Draft nodes are not exposed through JSON:API detail endpoints. Passed.
 - Draft content is excluded from JSON:API collection endpoints. Passed.
 - Paragraph content follows parent entity access. Passed.
@@ -88,6 +91,19 @@ Open — not yet release-gated:
 - `/sitemap.xml` indexes the canonical types + Canvas pages, drafts excluded; populates on first cron. Passed 2026-06-07. Internal search deliberately not shipped.
 - JSON-LD is emitted only where visible page content supports it — parity probe 23/23; hosted schema.org validator 0 errors/0 warnings on all four node types. A URL-mode Rich Results Test parsed a public page cleanly, but did not exercise the gated FAQ/HowTo output. This is syntax/tool evidence, not a display promise.
 - FAQPage schema stays gated unless visible-content rules are satisfied. Google limits FAQ rich appearances to qualifying authoritative government and health sites; HowTo rich results are deprecated. Neither is a recipe acceptance criterion. The module's gating is test-covered.
+
+## Agent Usability (Axis B) And Agentic Browsing
+
+Run on 5 stratified sample pages (`/`, a Service page carrying the semantic HTML `<table>`, an Answer page, an Article page, and an Evidence Source page) during release proofs:
+
+- **Lighthouse 13.3+ `agentic-browsing` (4 audit groups — 6 audit IDs including 3 `webmcp-*` audits — reported individually with no composite score):**
+  - `accessibility-tree`: **PASS**
+  - `CLS` (`<= 0.1`): **PASS**
+  - `WebMCP`: **expected `notApplicable` (informational; out of scope in 1.x)**
+  - `/llms.txt`: **expected `notApplicable` on default install when returning HTTP 404 (optional via `geo_starter_jsonld_llms`)**
+  - *Fallback rule:* If Chrome 150+ / Lighthouse 13.3+ CLI is unavailable on the release host, run Playwright + axe-core + CLS (`<= 0.1`) as the required baseline and record Lighthouse `agentic-browsing` explicitly as *not run* (never claimed passed).
+- **Baseline automated accessibility (`axe-core`):** Zero critical or serious violations across all 5 stratified pages.
+- **Consent overlays & extraction fidelity:** Confirm `drupal_cms_privacy_basic` does not inject a blocking cookie consent wall or layout shift on anonymous loads, every canonical page renders content inside `<main>` with server-rendered HTML, and Mercury interactive controls expose valid WAI-ARIA roles, labels, and states.
 
 ## Review Gates
 

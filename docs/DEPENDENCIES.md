@@ -1,7 +1,7 @@
 # Dependency Summary
 
-**Last checked:** 2026-07-21 for the `1.2.0` coordinated-release contract and
-clean default-stability install proof with the published companion-module
+**Last checked:** 2026-12-08 for the `1.3.0` release archive install proof
+at the default `stable` Composer floor with the published `geo_starter_jsonld`
 1.2.0 artifact.
 
 This starter declares stable Composer constraints and must not pin exact versions or require patches.
@@ -9,8 +9,8 @@ This starter declares stable Composer constraints and must not pin exact version
 ## Direct Requirements
 
 All direct requirements resolve stable releases at the default `stable`
-Composer minimum-stability floor (re-verified 2026-07-21 with Drupal CMS
-2.1.3 and core 11.4.4; see `docs/VALIDATION.md`).
+Composer minimum-stability floor (re-verified 2026-12-08 with Drupal CMS
+2.2.10, core 11.4.14, and Canvas 1.13.0; see `docs/VALIDATION.md`).
 
 | Package | Constraint | Purpose | Current compatibility notes |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Composer minimum-stability floor (re-verified 2026-07-21 with Drupal CMS
 | `drupal/drupal_cms_media` | `^2` | Media handling baseline | Provided by Drupal CMS ecosystem. |
 | `drupal/drupal_cms_privacy_basic` | `^2` | Basic privacy baseline | Provided by Drupal CMS ecosystem. |
 | `drupal/drupal_cms_seo_basic` | `^2` | Basic SEO baseline | Provided by Drupal CMS ecosystem. |
-| `drupal/canvas` | `>=1.4 <1.6` | Canvas visual authoring lane | Validated through 1.5.2; requires Drupal core `^11.2` and PHP 8.3. Minor range deliberately capped — see the bounded-risk note in `docs/LIMITATIONS.md`. |
+| `drupal/canvas` | `>=1.11 <1.14` | Canvas visual authoring lane | Validated at `1.13.0` on Drupal CMS `2.2.10` / core `11.4.14` (raises the 1.2.0 `<1.6` cap because Drupal CMS `2.2.10` requires `drupal/canvas ^1.11`; the new floor also excludes every version affected by `SA-CONTRIB-2026-065`/`066`). Minor range remains capped — see `docs/LIMITATIONS.md`. |
 | `drupal/mercury` | `>=1.0.5 <1.1` | Public frontend theme; its SDCs are the components the shipped Canvas page trees use | Floor is 1.0.5 (the committed trees and shipped `canvas.component.*` configs encode 1.0.5 prop schemas, e.g. the required CTA `overlay_opacity`). Minor range capped — raising it requires re-export and re-validation. |
 | `drupal/paragraphs` | `^1.20` | Paragraphs structured-node authoring lane | 8.x-1.20 metadata supports Drupal `^10.3 \|\| ^11` and depends on Entity Reference Revisions. |
 | `drupal/entity_reference_revisions` | `^1.14` | Revisioned Paragraph references | 8.x-1.14 metadata supports Drupal `^10.2 \|\| ^11`; composer metadata conflicts with Drush `<12.5.1`. |
@@ -28,7 +28,7 @@ Composer minimum-stability floor (re-verified 2026-07-21 with Drupal CMS
 
 ## Canvas Module Dependencies Reflected In `recipe.yml`
 
-Canvas (1.4–1.5) lists these core/module dependencies that are relevant to the recipe install list:
+Canvas (1.11–1.13) lists these core/module dependencies that are relevant to the recipe install list:
 
 - `block`
 - `ckeditor5`

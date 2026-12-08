@@ -36,6 +36,27 @@ The 1.x line ships a ten-bundle section library, attached to Service, Answer, an
 
 Specialized bundles stay limited to patterns with a concrete retrieval and authoring payoff. All ten render through the `geo_starter_jsonld_markup` semantic templates (see `docs/LIMITATIONS.md` for the rendering boundary).
 
+### Per-Type Section Availability
+
+Not every section bundle is attachable to every governed content type: Answers are themselves answer-shaped pages (a nested FAQ inside an Answer would duplicate Q&A structure), and contact panels carry Service-specific structured office hours. The matrix below is the shipped 1.x contract; widening a row is an additive 1.x change, while narrowing one is breaking:
+
+| Bundle | `service` | `article` | `answer` |
+| --- | --- | --- | --- |
+| `geo_starter_section` | Yes | Yes | Yes |
+| `section_faq` | Yes | — | — |
+| `section_step_list` | Yes | Yes | Yes |
+| `section_card_grid` | Yes | Yes | — |
+| `section_contact_panel` | Yes | — | — |
+| `section_cta` | Yes | Yes | — |
+| `section_alert` | Yes | Yes | — |
+| `section_media_text` | Yes | Yes | — |
+
+(`section_faq_item` and `section_step_item` are child bundles nested inside `section_faq` and `section_step_list`; they are never directly attachable via `field_sections` and account for the remaining two of the ten bundles.)
+
+### Un-Trapping Document And PDF Content
+
+Important public-service guides, eligibility tables, and procedural checklists frequently live inside PDF downloads where search engines and agents parse them poorly. When migrating or authoring high-value content, bring tabular matrices, steps, and key rules onto the canonical node as native HTML (`<table>`, `<ol>`, `section_step_list`, `section_faq`, or `geo_starter_section`) while retaining an `evidence_source` record linking to the complete original document. Keep exact values, dates, units, blank cells, and policy qualifications intact when converting tabular data.
+
 ## Not Supported
 
 - Free mixing of Canvas and Paragraphs on the same canonical page.

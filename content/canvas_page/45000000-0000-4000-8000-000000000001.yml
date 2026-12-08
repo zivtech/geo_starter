@@ -106,7 +106,7 @@ default:
         icon: stack
         icon_size: large
         icon_align: center
-        url: ''
+        url: /migrate
         text: 'Structured fields'
         description: '<p>Services, answers, articles, and evidence sources are typed entities with explicit fields — not blobs of markup.</p>'
         text_align: center
@@ -120,7 +120,7 @@ default:
         icon: seal-check
         icon_size: large
         icon_align: center
-        url: ''
+        url: /what-do-when-service-page-cites-more-one-source
         text: 'Visible sources'
         description: '<p>Every public claim cites an evidence source with a review date that readers and retrieval systems can verify.</p>'
         text_align: center
@@ -134,7 +134,7 @@ default:
         icon: users-three
         icon_size: large
         icon_align: center
-        url: ''
+        url: /how-answer-hub-keeps-public-service-pages-reviewable
         text: 'Editorial governance'
         description: '<p>Review states, accountable owners, and a needs-review queue keep published answers current.</p>'
         text_align: center
@@ -275,7 +275,7 @@ default:
         icon_size: large
         url: /apply-emergency-food-and-utility-assistance
         text: 'Apply for emergency food and utility assistance'
-        description: '<p>A source-backed service page that explains who the demo assistance program is for, what to prepare, and where to start.</p>'
+        description: '<p>Check who qualifies for short-term food or utility help in Demo City, what documents to gather, and how to submit a request.</p>'
         border_radius: medium
     -
       parent_uuid: c1000000-0000-4000-8000-000000000032
@@ -289,7 +289,7 @@ default:
         icon_size: large
         url: /request-home-repair-permit-record
         text: 'Request a home repair permit record'
-        description: '<p>A procedural service page showing required details, expected costs, and how records staff review requests.</p>'
+        description: '<p>See what property details to provide, expected copy fees, and how Demo City records staff process permit requests.</p>'
         border_radius: medium
     -
       parent_uuid: c1000000-0000-4000-8000-000000000032
@@ -303,7 +303,7 @@ default:
         icon_size: large
         url: /join-neighborhood-skills-program
         text: 'Join a neighborhood skills program'
-        description: '<p>A community-program service page that demonstrates audience labels, program dates, and partner-facing language.</p>'
+        description: '<p>Browse free Demo City workshops for adults and older teens, session schedules, and how to register with community partners.</p>'
         border_radius: medium
     -
       parent_uuid: c1000000-0000-4000-8000-000000000032
@@ -317,7 +317,7 @@ default:
         icon_size: large
         url: /get-help-past-due-water-bill
         text: 'Get help with a past-due water bill'
-        description: '<p>A utilities service page showing how structured content can connect deadlines, appeals, and source citations.</p>'
+        description: '<p>Review payment-plan options, hardship reviews, application deadlines, and appeal rights before water service is interrupted.</p>'
         border_radius: medium
     -
       uuid: c1000000-0000-4000-8000-000000000040

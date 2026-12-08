@@ -35,7 +35,7 @@ default:
       langcode: en
   field_credibility_note:
     -
-      value: 'Fictional policy source used to demonstrate last-reviewed and appeal language.'
+      value: 'Demo City Housing and Utilities Office policy governing hardship reviews, shutoff-prevention windows, and resident appeal rights.'
       format: content_format
   field_publication_date:
     -

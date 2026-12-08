@@ -8,8 +8,6 @@ _meta:
     3dcd92ee-13c9-4da0-a525-92fbfc4216a5: taxonomy_term
     1f67ce47-1fbb-4892-8c4c-5b6b0f122404: taxonomy_term
     7763e035-f28f-44a7-b5ae-289c26a78e3e: taxonomy_term
-    aff6ee5a-d419-4940-92b8-3d9c8810f229: taxonomy_term
-    c9395a5d-3462-4db9-bfb4-70042f1b4a36: taxonomy_term
     2dba0288-b9b6-41f7-b12f-3d6750756a87: taxonomy_term
     40000000-0000-4000-8000-000000000002: node
     41000000-0000-4000-8000-000000000002: node
@@ -44,7 +42,7 @@ default:
       langcode: en
   body:
     -
-      value: 'The answer demonstrates procedural reuse between a service page and a records-focused question page.'
+      value: 'Include the street address, approximate repair year, and your authorization if you are not the property owner of record. Staff confirm whether digital delivery is available before charging copy fees.'
       format: content_format
       summary: ''
   field_audience:
@@ -62,7 +60,7 @@ default:
       entity: 2dba0288-b9b6-41f7-b12f-3d6750756a87
   field_direct_answer:
     -
-      value: 'Use the fictional request form, include the property address, and choose whether you need a digital copy or an appointment.'
+      value: 'Submit the Demo City permit-records request form with the property address, and choose whether you need a digital copy or an in-person appointment.'
       format: content_format
   field_evidence_sources:
     -

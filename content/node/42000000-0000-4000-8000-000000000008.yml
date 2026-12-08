@@ -7,7 +7,6 @@ _meta:
   depends:
     3dcd92ee-13c9-4da0-a525-92fbfc4216a5: taxonomy_term
     7763e035-f28f-44a7-b5ae-289c26a78e3e: taxonomy_term
-    8463ae30-23c1-41d3-a031-3a57fa7cb537: taxonomy_term
     051a0930-6e66-446b-a28f-fef4d5640bdc: taxonomy_term
     40000000-0000-4000-8000-000000000005: node
     40000000-0000-4000-8000-000000000002: node
@@ -44,7 +43,7 @@ default:
       langcode: en
   body:
     -
-      value: 'This answer is a compact contact pattern for services that may need in-person support.'
+      value: 'Calling or emailing the office listed on the service page confirms office hours, whether an appointment is required, and what documents to bring.'
       format: content_format
       summary: ''
   field_audience:
@@ -60,7 +59,7 @@ default:
       entity: 051a0930-6e66-446b-a28f-fef4d5640bdc
   field_direct_answer:
     -
-      value: 'Contact the fictional service office listed on the service page, especially when documents, accessibility support, or appointments are involved.'
+      value: 'Contact the Demo City service office listed on the service page before visiting, especially when documents, accessibility support, or appointments are needed.'
       format: content_format
   field_evidence_sources:
     -

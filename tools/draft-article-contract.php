@@ -5,6 +5,11 @@ declare(strict_types=1);
 /** @file Local validation helpers shared by the draft-Article validator/importer. */
 
 const GEO_STARTER_ARTIFACT_MAX_BYTES = 262144;
+const GEO_STARTER_ARTIFACT_MAX_DEPTH = 32;
+// Shared explicit non-whitespace character class matching draft-article.schema.json
+// identically across Python re, ECMA-262, and PHP PCRE2 /u (covering all 31
+// ASCII/C0-separator/Unicode whitespace codepoints including U+001C-U+001F and U+180E).
+const GEO_STARTER_NON_WHITESPACE_PATTERN = "/[^\t\n\v\f\r\x{001C}-\x{001F} \x{0085}\x{00A0}\x{1680}\x{180E}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]/u";
 const GEO_STARTER_ARTIFACT_ALLOWED = [
   'artifactVersion', 'entityUuid', 'bundle', 'moderationState', 'title',
   'field_summary', 'body', 'field_author_name', 'field_publication_date',
@@ -89,7 +94,7 @@ function geo_starter_read_draft_article(string $path, ?string &$fingerprint = nu
   if ($size === false || $size > GEO_STARTER_ARTIFACT_MAX_BYTES) {
     throw new \InvalidArgumentException('Artifact must be a readable JSON file no larger than 256 KiB.');
   }
-  $raw = file_get_contents($path);
+  $raw = file_get_contents($path, false, null, 0, GEO_STARTER_ARTIFACT_MAX_BYTES + 1);
   if ($raw === false) {
     throw new \InvalidArgumentException('Artifact could not be read.');
   }
@@ -98,17 +103,26 @@ function geo_starter_read_draft_article(string $path, ?string &$fingerprint = nu
   }
   $fingerprint = hash('sha256', $raw);
   try {
-    $document = json_decode($raw, false, 512, JSON_THROW_ON_ERROR);
-    $payload = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+    $document = json_decode($raw, false, GEO_STARTER_ARTIFACT_MAX_DEPTH, JSON_THROW_ON_ERROR);
+    $payload = json_decode($raw, true, GEO_STARTER_ARTIFACT_MAX_DEPTH, JSON_THROW_ON_ERROR);
   }
-  catch (\JsonException) {
+  catch (\JsonException $exception) {
+    if ($exception->getCode() === JSON_ERROR_DEPTH) {
+      throw new \InvalidArgumentException(sprintf(
+        'Artifact exceeds the maximum JSON nesting depth of %d.',
+        GEO_STARTER_ARTIFACT_MAX_DEPTH,
+      ));
+    }
+    if ($exception->getCode() === JSON_ERROR_UTF16) {
+      throw new \InvalidArgumentException('Artifact contains an invalid UTF-16 surrogate sequence.');
+    }
     throw new \InvalidArgumentException('Artifact is not valid JSON.');
   }
   if (!$document instanceof \stdClass || !is_array($payload)) {
     throw new \InvalidArgumentException('Artifact root must be a JSON object.');
   }
   foreach ([...GEO_STARTER_ARTIFACT_UUID_FIELDS, 'reviewLinks'] as $field) {
-    if (property_exists($document, $field) && !is_array($document->{$field})) {
+    if (property_exists($document, $field) && $document->{$field} instanceof \stdClass) {
       throw new \InvalidArgumentException("$field must be a JSON array, not an object.");
     }
   }
@@ -150,7 +164,7 @@ function geo_starter_validate_article_text(array $payload, array &$errors): void
   geo_starter_validate_text_value($payload['body'] ?? null, 'body', 100000, true, $errors);
   foreach (['field_author_name', 'field_reviewed_by_name'] as $field) {
     if (array_key_exists($field, $payload)) {
-      geo_starter_validate_string($payload[$field], $field, 255, $errors, false);
+      geo_starter_validate_string($payload[$field], $field, 255, $errors, true);
     }
   }
 }
@@ -171,7 +185,7 @@ function geo_starter_validate_text_value(mixed $value, string $path, int $maximu
     $errors[] = "$path.format: must equal content_format";
   }
   if ($allowsSummary && array_key_exists('summary', $value)) {
-    geo_starter_validate_string($value['summary'], "$path.summary", 10000, $errors, false);
+    geo_starter_validate_optional_summary($value['summary'], "$path.summary", 10000, $errors);
   }
 }
 
@@ -239,8 +253,15 @@ function geo_starter_validate_review_links(array $payload, array &$errors): void
 
 /** @param list<string> $errors */
 function geo_starter_validate_string(mixed $value, string $path, int $maximum, array &$errors, bool $nonEmpty): void {
-  if (!is_string($value) || geo_starter_unicode_length($value) > $maximum || ($nonEmpty && preg_match('/\S/u', $value) !== 1)) {
+  if (!is_string($value) || geo_starter_unicode_length($value) > $maximum || ($nonEmpty && preg_match(GEO_STARTER_NON_WHITESPACE_PATTERN, $value) !== 1)) {
     $errors[] = "$path: must be " . ($nonEmpty ? 'a non-empty ' : 'a ') . "string up to $maximum characters";
+  }
+}
+
+/** @param list<string> $errors */
+function geo_starter_validate_optional_summary(mixed $value, string $path, int $maximum, array &$errors): void {
+  if (!is_string($value) || geo_starter_unicode_length($value) > $maximum || ($value !== '' && preg_match(GEO_STARTER_NON_WHITESPACE_PATTERN, $value) !== 1)) {
+    $errors[] = "$path: must be empty or a non-whitespace string up to $maximum characters";
   }
 }
 
@@ -248,8 +269,7 @@ function geo_starter_unicode_length(string $value): int {
   if (function_exists('mb_strlen')) {
     return mb_strlen($value, 'UTF-8');
   }
-  preg_match_all('/./u', $value, $characters);
-  return count($characters[0]);
+  return (int) preg_match_all('/./su', $value);
 }
 
 /** @param array<string,mixed> $value */
@@ -259,11 +279,11 @@ function geo_starter_canonical_json(array $value): string {
 }
 
 function geo_starter_is_uuid(mixed $value): bool {
-  return is_string($value) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $value) === 1;
+  return is_string($value) && preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/D', $value) === 1;
 }
 
 function geo_starter_is_date(mixed $value): bool {
-  if (!is_string($value) || preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/', $value) !== 1 || (int) substr($value, 0, 4) < 1) {
+  if (!is_string($value) || preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/D', $value) !== 1 || (int) substr($value, 0, 4) < 1) {
     return false;
   }
   $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);

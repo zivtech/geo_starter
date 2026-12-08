@@ -8,7 +8,9 @@
 
 /.gitignore export-ignore
 /.github export-ignore
+/.gitlab-ci.yml export-ignore
 /.ddev export-ignore
+/.claude export-ignore
 /.DS_Store export-ignore
 /docs/plans export-ignore
 /docs/SESSION_HANDOFF.md export-ignore

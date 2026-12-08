@@ -8,9 +8,9 @@ Structured data must match visible rendered page content. Do not emit hidden cla
 
 ## Rules
 
-- Render visible HTML first.
+- Render visible HTML first (including semantic headings, lists, and native `<table>` markup for structured comparisons or timelines).
 - Show sources, reviewed dates, direct answers, and next actions in public HTML.
-- Add JSON-LD only where visible content supports it.
+- Add JSON-LD only where visible content supports it. Attribute schema.org and structured HTML accurately: Google Search Central states that structured data is not required for Google AI Overviews (and independent studies show no Google AIO lift from JSON-LD alone), whereas Microsoft Bing / Copilot explicitly recommends clear headings, HTML tables, FAQ sections, cited data, canonical URL consolidation, and consistent entity markup for grounding and citations.
 - Do not claim guaranteed rich results, AI citations, AI rankings, or answer-engine inclusion.
 - Use `FAQPage` only when the rendered page has the required visible Q&A and
   the site independently qualifies for Google's narrow FAQ rich-appearance
@@ -35,10 +35,12 @@ contract):
 
 | Surface | Current posture (1.x) |
 | --- | --- |
-| Rendered HTML | Shipping: semantic section templates on Mercury (see `docs/LIMITATIONS.md` for the rendering boundary). |
-| JSON:API | Proven on a fresh install: published 200 / draft 403 across nodes, Canvas pages, and paragraphs (re-proof 2026-06-07). |
-| Sitemap | Shipping: `simple_sitemap` indexes the four canonical node types + Canvas pages; populates on first cron. Internal site search is deliberately not shipped. |
-| JSON-LD | Shipping for all four node types + gated section emission; validated by PHPUnit suites in CI, the 23/23 acceptance probe, an offline domain-correctness check, and a hosted schema.org validator pass (0 errors/warnings). The URL-mode Rich Results Test parsed a public page cleanly but did not exercise FAQ/HowTo output. Google limits FAQ rich appearances to qualifying authoritative government and health sites, and has deprecated HowTo rich results; no eligibility or display is claimed. |
+| Rendered HTML | Shipping: semantic section templates on Mercury plus `<main>` landmark and native HTML tables/lists (see `docs/LIMITATIONS.md` for the rendering boundary). |
+| JSON:API | Shipping read-only (`jsonapi.settings: read_only: true` pinned in `recipe.yml`): proven published 200 / draft 403 across governed nodes, Canvas pages, and paragraphs, plus HTTP `POST /jsonapi/node/article` → `405 Method Not Allowed`. |
+| Sitemap & canonicals | Shipping: `simple_sitemap` indexes the four canonical node types + Canvas pages (populates on first cron) alongside Drupal core canonical `<link rel="canonical">` headers and `drupal_cms_seo_basic` aliases/redirects (Metatag is not shipped; add `drupal_cms_seo_tools` if needed). Canonical consolidation is explicitly cited by Microsoft Bing/Copilot for grounding confidence (inference only for Google). Internal site search is deliberately not shipped. |
+| JSON-LD | Shipping for all four node types + gated section emission; validated by PHPUnit suites in CI, the 23/23 acceptance probe, an offline domain-correctness check, and a hosted schema.org validator pass (0 errors/warnings). Useful for Bing/Copilot grounding, rich-result syntax validation, and machine inspection — not a proven Google AI Overview citation lever. Google limits FAQ rich appearances to qualifying authoritative government and health sites, and has deprecated HowTo rich results; no eligibility or display is claimed. |
+| Optional `/llms.txt` | Optional companion submodule (`geo_starter_jsonld_llms`, not enabled by `recipe.yml`). Axis A neutral (ignored by Google Search; Ahrefs' May 2026 Web Analytics study of 137,210 domains found ~38K hosted an `llms.txt` file and 97% of those received zero requests); Axis B low-cost positive for documentation/knowledge surfaces and Lighthouse 13.3+ Agentic Browsing checks. |
+| Crawler & WAF policy (Axis C) | Operational layer owned by each deployed site — see `docs/ACCESS_POLICY_AND_MEASUREMENT.md` for training vs retrieval vs user-fetch bot classes, `Content-Signal`, WAF coherence, and Google/Bing platform controls. |
 | MCP (typed agent introspection/write) | Deferred from the recipe. `drupal/mcp_server` has an alpha release but no stable supported release; see `docs/OPTIONAL_MCP.md`. No typed GEO tools ship. |
 | Hypermedia / RDF / RDFa | Research-only; not 1.x dependencies. |
 

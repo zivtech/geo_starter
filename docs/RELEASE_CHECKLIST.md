@@ -322,11 +322,12 @@ Latest clean install evidence is recorded in `docs/VALIDATION.md`. Rerun the ins
       sandbox. **Done 2026-06-10** (recorded in
       filing gate verdict "file full", filed to the `project_composer` queue as
       work item #3583682 with RIK #3571905 evidence.
-- [ ] MAINTAINER (optional community-proposal experiment): evaluate an
-      `llms.txt`/agent manifest in `geo_starter_jsonld` only if an operator has
-      a non-Google use case and measurable acceptance criteria. Google Search
-      does not use this file, including for generative search, so it is not a
-      ranking or citation feature.
+- [x] MAINTAINER (optional community-proposal experiment): evaluate an
+      `llms.txt`/agent manifest in `geo_starter_jsonld`. **Done (shipped in
+      `geo_starter_jsonld` `1.2.0` as opt-in `geo_starter_jsonld_llms`):**
+      never enabled by `recipe.yml`; framed accurately as Axis A neutral
+      (Google Search ignores `llms.txt`) and Axis B optional for knowledge
+      surfaces and Lighthouse 13.3+ Agentic Browsing checks.
 
 ### Recipe publish (Phase 7 — `geo_starter`) — MAINTAINER
 - [x] Tag annotated `geo_starter 1.0.0`; push to drupalcode + origin.

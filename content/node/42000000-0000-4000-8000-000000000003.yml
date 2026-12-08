@@ -6,7 +6,6 @@ _meta:
   default_langcode: en
   depends:
     3dcd92ee-13c9-4da0-a525-92fbfc4216a5: taxonomy_term
-    5ed66004-3b85-461b-bbdc-0637a10c9c8c: taxonomy_term
     051a0930-6e66-446b-a28f-fef4d5640bdc: taxonomy_term
     40000000-0000-4000-8000-000000000001: node
     40000000-0000-4000-8000-000000000002: node
@@ -44,7 +43,7 @@ default:
       langcode: en
   body:
     -
-      value: 'The starter avoids promising real processing times. Demo timelines are here to show how date-sensitive claims should stay reviewable.'
+      value: 'Processing times depend on the request type and current application volume; urgent shutoff and emergency food requests are prioritized ahead of standard reviews.'
       format: content_format
       summary: ''
   field_audience:
@@ -58,7 +57,7 @@ default:
       entity: 051a0930-6e66-446b-a28f-fef4d5640bdc
   field_direct_answer:
     -
-      value: 'Most fictional demo requests list an expected review window on the service page; urgent assistance examples use a short review window.'
+      value: 'Standard Demo City assistance requests are typically reviewed within 3 to 5 business days; urgent shutoff and emergency food requests receive faster review.'
       format: content_format
   field_evidence_sources:
     -

@@ -14,19 +14,23 @@ LINK = re.compile(r"!?(?:\[[^]]*\])\(([^)]+)\)")
 EXTERNAL = re.compile(r"(?:[a-z][a-z0-9+.-]*:|//)", re.I)
 
 
-def archive_files() -> dict[str, str]:
+def archive_contents() -> tuple[dict[str, str], set[str]]:
     archive = subprocess.run(
         ["git", "archive", "--format=tar", "HEAD"], check=True,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
     ).stdout
     files: dict[str, str] = {}
+    names: set[str] = set()
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         for member in tar.getmembers():
-            if member.isfile() and member.name.endswith((".md", ".mdx")):
+            if not member.isfile():
+                continue
+            names.add(member.name)
+            if member.name.endswith((".md", ".mdx")):
                 extracted = tar.extractfile(member)
                 assert extracted is not None
                 files[member.name] = extracted.read().decode("utf-8")
-    return files
+    return files, names
 
 
 def target_path(source: str, raw_target: str) -> str | None:
@@ -40,7 +44,7 @@ def target_path(source: str, raw_target: str) -> str | None:
 
 
 def main() -> int:
-    files = archive_files()
+    files, archive_names = archive_contents()
     problems: list[str] = []
     for source, text in sorted(files.items()):
         for match in LINK.finditer(text):
@@ -56,11 +60,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    # Keep non-Markdown link targets valid too (JSON, YAML, images, etc.).
-    archive = subprocess.run(
-        ["git", "archive", "--format=tar", "HEAD"], check=True,
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-    ).stdout
-    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
-        archive_names = {member.name for member in tar.getmembers() if member.isfile()}
     sys.exit(main())

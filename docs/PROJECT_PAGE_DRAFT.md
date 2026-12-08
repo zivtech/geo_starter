@@ -1,10 +1,11 @@
 # Drupal.org Project Page Draft
 
-**Status:** Live and verified for stable `1.2.0` at
-https://www.drupal.org/project/geo_starter on 2026-07-21. It reflects the
-published companion, exact public-tag/default-quickstart proof, release node,
-and packaged artifacts. This Community project page is not a Marketplace
-listing; do not reuse it there without a final proposal review.
+**Status:** Pre-tag `1.3.0` candidate draft prepared 2026-12-08 (live page at
+https://www.drupal.org/project/geo_starter currently reflects `1.2.0`; paste
+this draft via `/node/3592789/edit` only after tagging `1.3.0`, passing the
+post-tag default-quickstart proof, and publishing the Drupal.org `1.3.0`
+release node). This Community project page is not a Marketplace listing; do not
+reuse it there without a final proposal review.
 
 ## Summary
 
@@ -18,12 +19,9 @@ Agents need more than pages. They need reliable content with stable URLs, visibl
 
 Drupal already treats those needs as core publishing concerns. GEO Starter packages that strength as a Drupal CMS site template for teams moving from headless/composable or legacy page/post CMS stacks into a governed foundation for Generative Engine Optimization (GEO).
 
-The stable `1.2.0` release provides a destination model for source-backed services, answers, articles, evidence records, and controlled vocabularies — plus a ten-bundle structured section library with semantic rendering, four component-composed Canvas sample pages on the Mercury theme, an editorial dashboard, an XML sitemap, and a companion module that emits schema.org JSON-LD from the same governed fields the visible page renders.
+The stable `1.3.0` release provides a destination model for source-backed services, answers, articles, evidence records, and controlled vocabularies — plus a ten-bundle structured section library with semantic rendering, four component-composed Canvas sample pages on the Mercury theme, an editorial dashboard, an XML sitemap, and a companion module that emits schema.org JSON-LD from the same governed fields the visible page renders.
 
-Version `1.2.0` adds a strict local Article draft handoff, an additive visible
-publication-date field, and stronger structured-data access parity. The
-companion was published first; the recipe release then passed the coordinated
-proof at the default Composer stability floor.
+Version `1.3.0` updates Canvas compatibility to `>=1.11 <1.14` (required because Drupal CMS `2.2.10` requires `drupal/canvas ^1.11`; the new floor also excludes every version affected by `SA-CONTRIB-2026-065`/`066`), explicitly pins read-only JSON:API, hardens the local draft-Article validator and importer, adds a primary-source Axis C access-policy and measurement guide, upgrades sample content to audience-first copy with a semantic HTML table and orphan-free internal linking, and brings GitLab CI to full gate parity with GitHub Actions.
 
 From `1.0.0` the content model is under a stability contract: fresh install is the only supported path, changes within 1.x are additive-only, and breaking changes force `2.0.0`.
 
@@ -52,7 +50,7 @@ This is not a turnkey migration tool. It is not Marketplace-ready yet.
 
 ## GEO Readiness
 
-This section describes the stable `1.2.0` release and identifies what remains
+This section describes the `1.3.0` release and identifies what remains
 open. It focuses on capabilities a CMS needs when search engines, retrieval
 systems, and agents decide what to cite.
 
@@ -65,8 +63,9 @@ systems, and agents decide what to cite.
 ### Retrieval and rendering output
 
 - Rendered semantic HTML: Partial. Section bundles render through semantic templates (heading hierarchy, definition-list FAQ, ordered steps, `<address>` contact) on top of Mercury's stock styling. The node field stack above the sections still renders through core's classless field template; a GEO-specific design system is not included.
-- Schema.org metadata from fields: Yes, with a stated validation boundary. The companion module emits one schema.org `@graph` per page from the same governed fields the page renders, covered by PHPUnit suites in Drupal.org CI, a full-surface acceptance probe, an offline schema.org domain-correctness check, and a hosted schema.org validator pass (zero errors/warnings, all four node types). A Google Rich Results URL-mode run against a public production install parsed cleanly with zero errors (2026-07-17), but did not exercise the gated FAQ/HowTo output. Google limits FAQ rich appearances to qualifying authoritative government and health sites and has deprecated HowTo rich results; markup does not guarantee display.
-- Structured API access: Yes. JSON:API is enabled and access-tested for published and draft content. This is a machine-readable integration surface; it is not the main channel answer engines use for citations.
+- Schema.org metadata from fields: Yes, with a stated validation boundary. The companion module emits one schema.org `@graph` per page from the same governed fields the page renders — useful for Bing/Copilot grounding, rich-result validation, and machine inspection, not a proven Google AI Overview lift lever (Google states structured data is not required for generative AI search). Covered by PHPUnit suites in Drupal.org CI, a full-surface acceptance probe, an offline schema.org domain-correctness check, and a hosted schema.org validator pass (zero errors/warnings, all four node types). A Google Rich Results URL-mode run against a public production install parsed cleanly with zero errors (2026-07-17), but did not exercise the gated FAQ/HowTo output. Google limits FAQ rich appearances to qualifying authoritative government and health sites and has deprecated HowTo rich results; markup does not guarantee display.
+- Structured API access: Yes. Core JSON:API is enabled, explicitly pinned read-only (`jsonapi.settings: read_only: true`), and access-tested for published, draft, and write-rejection behavior. This is a machine-readable integration surface; it is not the main channel answer engines use for citations.
+- Crawler access policy and measurement (Axis C): Operator-owned and documented (`docs/ACCESS_POLICY_AND_MEASUREMENT.md`), covering training vs retrieval vs user-fetch crawler policies, WAF coherence, Google's Search generative AI control toggle, Search Console Generative AI Performance, and Bing AI Performance.
 
 ### Agent and ownership readiness
 
@@ -80,8 +79,8 @@ systems, and agents decide what to cite.
 
 ### Scope and honest limits
 
-- AI citation, ranking, rich results, and answer-engine placement are never guaranteed. This recipe builds the structural foundation that helps; it does not promise outcomes.
-- AI engines do not behave identically, so "AI visibility" is not a single switch. GEO Starter strengthens the rendered-HTML, structured-content, and cited-source path that documentation- and answer-citing engines favor. It does not, by itself, address community/forum or homepage-led citation patterns. Identify the engines your audience actually uses and measure per engine.
+- AI citation, ranking, rich results, and answer-engine placement are never guaranteed. No single on-page change has a demonstrated causal guarantee of live citation, traffic, or revenue gains, and AI citation visibility is separate from organic click traffic.
+- AI engines do not behave identically, so treat AI search citation (Axis A), agent usability (Axis B), and access policy coherence (Axis C) separately rather than as one score. Google Search emphasizes indexing, snippet eligibility, and non-commodity content (and does not require structured data or `llms.txt`); Microsoft Bing / Copilot explicitly highlights clear headings, HTML tables, FAQ sections, cited data, entity consistency, and canonical consolidation; browser agents rely on semantic HTML, stable layouts, and WAI-ARIA. Identify the engines your audience uses and measure per engine.
 
 ## Installation
 
@@ -91,11 +90,11 @@ Review the included content types, vocabularies, sample pages, the editorial das
 
 ## Requirements
 
-- Drupal CMS 2.1+ project (validated on Drupal CMS 2.1.3, Drupal core
-  11.4.4, and PHP 8.5.5; PHP 8.3+ is required).
-- The stable `1.2.0` recipe and companion pair resolves at the default `stable`
-  minimum-stability floor.
-- Required Drupal packages listed in `composer.json`: Canvas (`>=1.4 <1.6`), Mercury (`>=1.0.5 <1.1`), Paragraphs, Entity Reference Revisions, Office Hours, Simple XML Sitemap, the Drupal CMS admin/media/privacy/SEO recipes, and the GEO Starter JSON-LD companion module (`^1.2`). The Canvas and Mercury minors are capped to the validated range.
+- Drupal CMS 2.2+ project (validated on Drupal CMS 2.2.10, Drupal core
+  11.4.14, Canvas 1.13.0, Mercury 1.0.5, and PHP 8.5.8; PHP 8.3+ is required).
+- The `1.3.0` recipe resolves with published `drupal/geo_starter_jsonld` `^1.2`
+  at the default `stable` minimum-stability floor with zero security advisories.
+- Required Drupal packages listed in `composer.json`: Canvas (`>=1.11 <1.14`), Mercury (`>=1.0.5 <1.1`), Paragraphs, Entity Reference Revisions, Office Hours, Simple XML Sitemap, the Drupal CMS admin/media/privacy/SEO recipes, and the GEO Starter JSON-LD companion module (`^1.2`). The Canvas and Mercury minors are capped to the validated range.
 
 ## Current Limitations
 
@@ -119,6 +118,7 @@ Review the included content types, vocabularies, sample pages, the editorial das
 - `docs/AUTHORING_MODEL.md`
 - `docs/MIGRATION_MAP.md`
 - `docs/SCHEMA_MAP.md`
+- `docs/ACCESS_POLICY_AND_MEASUREMENT.md`
 
 ## Support
 

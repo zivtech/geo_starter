@@ -7,7 +7,6 @@ _meta:
   depends:
     3dcd92ee-13c9-4da0-a525-92fbfc4216a5: taxonomy_term
     4f04ae7a-4b70-4800-83ae-947daeb6b934: taxonomy_term
-    15354b34-fe0b-4470-8f1f-8b5f1dddfa0f: taxonomy_term
     051a0930-6e66-446b-a28f-fef4d5640bdc: taxonomy_term
     40000000-0000-4000-8000-000000000001: node
     40000000-0000-4000-8000-000000000003: node
@@ -45,7 +44,7 @@ default:
       langcode: en
   body:
     -
-      value: 'The sample answer keeps eligibility criteria visible, sourceable, and short enough to reuse on related pages.'
+      value: 'Bring proof of your Demo City address and a recent bill, notice, or expense record when you apply so staff can verify eligibility in one review.'
       format: content_format
       summary: ''
   field_audience:
@@ -61,7 +60,7 @@ default:
       entity: 051a0930-6e66-446b-a28f-fef4d5640bdc
   field_direct_answer:
     -
-      value: 'In the fictional demo program, residents apply when they live in Demo City and have a recent urgent food, housing, or utility need.'
+      value: 'Demo City residents can apply when they have a recent urgent food, housing, or utility need.'
       format: content_format
   field_evidence_sources:
     -

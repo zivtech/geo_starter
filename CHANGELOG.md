@@ -1,5 +1,66 @@
 # Changelog
 
+## 1.3.0 - 2026-12-08 — Canvas 1.13 compatibility, three-axis GEO guidance, CI parity, and contract hardening
+
+Validated on Drupal CMS `2.2.10` / Drupal core `11.4.14` / Canvas `1.13.0` /
+Mercury `1.0.5` / published `drupal/geo_starter_jsonld` `1.2.0` at the default
+`stable` Composer floor (see `docs/VALIDATION.md` and `docs/RELEASE_CHECKLIST.md`).
+Zero content-model or `config/` schema changes; the 1.x additive-only stability
+contract holds.
+
+- **Drupal CMS 2.2 / Canvas 1.13 compatibility:** Raised `drupal/canvas` in
+  `composer.json` from `>=1.4 <1.6` to `>=1.11 <1.14` because Drupal CMS
+  `2.2.10` requires `drupal/canvas ^1.11`; the new floor also excludes every
+  version affected by `SA-CONTRIB-2026-065` / `SA-CONTRIB-2026-066`. Verified
+  all 11/11 shipped `canvas.component.*` `active_version` hashes match Canvas
+  `1.13.0` cleanly on install.
+- **Explicit read-only JSON:API contract:** Added
+  `jsonapi.settings: simpleConfigUpdate: { read_only: true }` in `recipe.yml`
+  (verified `drush config:get` = `true` and HTTP `POST /jsonapi/node/article` →
+  `405 Method Not Allowed`).
+- **Content-graph integrity & CI parity:** Stripped 28 unused phantom
+  `taxonomy_term` `_meta.depends` entries across 15 sample nodes; added
+  Invariant 4 (resolvability & entity-type agreement) plus duplicate-UUID
+  detection to `tools/content-graph-lint.py` backed by
+  `tests/test-content-graph-lint.py` (11/11 fixtures); brought
+  `.gitlab-ci.yml` to full gate parity with `.github/workflows/ci.yml`
+  (installing `php-cli` in the Python job for dual-runtime contract tests);
+  added `/.gitlab-ci.yml` and `/.claude` to `.gitattributes` `export-ignore`.
+- **Draft-Article contract & importer hardening (input tightening under `artifactVersion: "1.0.0"`):**
+  Capped JSON nesting depth at `32` in `tools/draft-article-contract.php` with
+  explicit `JSON_ERROR_DEPTH` and `JSON_ERROR_UTF16` errors; fixed
+  non-`mbstring` newline length counting (`/./su`), `\A...\z/D` UUID/date
+  anchors, and cross-engine Unicode whitespace parity (explicit shared
+  character class in both JSON Schema and PHP); capped file read length in
+  `file_get_contents()`. **Compatibility note:** relative to `1.2.0`,
+  `field_author_name: ""`, `field_reviewed_by_name: ""`, and whitespace-only
+  non-empty `body.summary` values are now rejected under `artifactVersion: "1.0.0"`
+  (omit optional attribution keys rather than sending empty strings;
+  `body.summary: ""` remains valid). Moved in-memory `$node->validate()` and
+  `content_format` actor access checks ahead of dry-run return inside
+  `try/finally` `account_switcher` restoration in
+  `tools/import-draft-article.php`; expanded `tests/schema-contracts.py` and
+  `tests/draft-article-importer-contract.php` with exact exit-code, exotic
+  whitespace parity, and raw-bytes parse-boundary assertions.
+- **Three-axis GEO/AEO documentation & operator runbook:** Added
+  `docs/ACCESS_POLICY_AND_MEASUREMENT.md` covering AI crawler classes
+  (training / retrieval / user-fetch), Cloudflare `Content-Signal` and WAF
+  coherence, Google's Search generative AI control toggle, Google Favorites
+  (formerly Preferred Sources), Search Console Generative AI Performance, Bing
+  AI Performance, visibility-vs-traffic caveats, and the staged-edit guardrail.
+  Aligned `README.md`, `AGENTS.md`, `docs/AUTHORING_MODEL.md` (adding the
+  verified 8/6/2 per-type section matrix and PDF un-trapping guidance),
+  `docs/MIGRATION_MAP.md`, `docs/SCHEMA_MAP.md`, `docs/LIMITATIONS.md`,
+  `docs/TECHNICAL_ACCEPTANCE_PLAN.md`, and `docs/PROJECT_PAGE_DRAFT.md`.
+- **Audience-first sample content & audit gate:** Rewrote CMS/demo
+  meta-narration across sample nodes, paragraphs, and Canvas cards into
+  resident-facing Demo City copy; added a `content_format`-compliant semantic
+  HTML `<table>` on `/apply-emergency-food-and-utility-assistance`; added
+  natural internal links so all 25 published sample pages (including all 3
+  `article` nodes and all 4 Canvas pages) are reachable from `/geo-starter`;
+  added `tools/sample-content-audit.py` and `tests/test-sample-content-audit.py`
+  (8/8 fixtures) to both CIs.
+
 ## 1.2.0 - 2026-07-21 — Governed agent authoring + visible-data parity
 
 This is an additive content-contract and agent-safety release. The companion
