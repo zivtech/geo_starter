@@ -1,11 +1,11 @@
 # Validation
 
-> **Current release evidence: see "1.3.0 Pre-Tag Candidate Proof (2026-12-08)"
-> below for the current working candidate, and "1.2.0 Public Tag + Default
-> Quickstart Proof (2026-07-21)" for the latest published tag.** The post-tag
-> public-tag/default-quickstart run for `1.3.0` is a separate pre-release-node
-> gate executed immediately after pushing the `1.3.0` tag. The earlier
-> 2026-07-20 section is a local-path preflight only. The "Stable 1.1.0
+> **Current release evidence: see "1.3.0 Release-Archive Proof (2026-12-08)"
+> below for the exact `git archive`-bound `1.3.0` proof, and "1.2.0 Public Tag
+> + Default Quickstart Proof (2026-07-21)" for the latest published tag.** The
+> post-tag public-tag/default-quickstart run for `1.3.0` is a separate
+> pre-release-node gate executed immediately after pushing the `1.3.0` tag. The
+> earlier 2026-07-20 section is a local-path preflight only. The "Stable 1.1.0
 > Released-Artifact Proof + Fresh-Install
 > Regression (2026-07-15)" remains the prior-release record. The "Stable
 > 1.0.0 Released-Artifact Proof
@@ -18,13 +18,18 @@
 > everything before "Corrected-Taxonomy Acceptance Proof (2026-05-29)" predates
 > the corrected taxonomy and does **not** reflect the shipping model.
 
-## 1.3.0 Pre-Tag Candidate Proof (2026-12-08)
+## 1.3.0 Release-Archive Proof (2026-12-08)
 
 Validated in a clean default-stability (`stable` floor) Drupal CMS project
-built from `composer create-project drupal/cms` with the working `1.3.0`
-candidate recipe (`composer.json`, `recipe.yml`, `config/`, `content/`, `docs/`,
-`tools/`, `tests/`) on PHP `8.5.8`, Composer `2.10.2`, SQLite, Google Chrome
-`158.0.8127.108`, and Lighthouse `13.4.1`.
+built from `composer create-project drupal/cms` against the exact `git archive`
+of commit `79c976c3d128b8720b9137485f65fe4f0609a6f2` (tree
+`7425e7d7584934625e0e28c989af30c6526a884d`, `tar.gz` SHA-256
+`df0ab22c508d42eb6bf50390a3155bc238b0435712c2720699ade1100932af11`) on PHP
+`8.5.8`, Composer `2.10.2`, SQLite, Google Chrome `158.0.8127.108`, and
+Lighthouse `13.4.1` (the Lighthouse and offline schema.org runs ran against
+the identical `recipe.yml`, `composer.json`, `config/`, and `content/` tree on
+the same date). The subsequent evidence-binding commit updates only
+`docs/RELEASE_CHECKLIST.md`, `docs/VALIDATION.md`, and `docs/SESSION_HANDOFF.md`.
 
 ### Resolved Package Versions & Security Audit
 
@@ -62,24 +67,42 @@ candidate recipe (`composer.json`, `recipe.yml`, `config/`, `content/`, `docs/`,
     `/demo-city-benefits-guide` (`200`)
   - `/sitemap.xml` (`200`, **26** `<loc>` URLs), `/jsonapi/node/service` (`200`),
     `/llms.txt` (`404` — optional submodule not enabled by base recipe)
+- **Enabled SEO/routing modules (`drush pm:list --status=enabled`):**
+  `easy_breadcrumb`, `pathauto`, `redirect`, `redirect_404`, `simple_sitemap`,
+  `token` (`metatag` is **not** installed by `drupal_cms_seo_basic`; canonical
+  `<link rel="canonical">` headers come from Drupal core).
+- **Archive schema drift check:** `php tools/generate-content-model-schema.php --check`
+  run directly inside the extracted archive passed (`OK: content-model.schema.json matches config/.`).
 - **Read-only JSON:API contract:** `drush config:get jsonapi.settings read_only`
   → `true`; HTTP `POST /jsonapi/node/article` → **`405 Method Not Allowed`**.
 - **Rendered HTML on `/apply-emergency-food-and-utility-assistance`:**
-  `<table>` = `2` (new eligibility table + `office_hours` table), `<caption>` =
-  `1`, `<thead>` = `2`, `<tbody>` = `2`, `<th>` = `6`, `<td>` = `30`,
-  `<th scope>` = `0` (strictly within `filter.format.content_format` allowed
-  HTML), `<time datetime="2026-05-10">` = `1`, `<main>` = `1`,
-  `application/ld+json` = `1`, `klaro` cookie overlay references = `0`.
+  `<link rel="canonical">` present, `<table>` = `2` (new eligibility table +
+  `office_hours` table), `<caption>` = `1`, `<thead>` = `2`, `<tbody>` = `2`,
+  `<th>` = `6`, `<td>` = `30`, `<th scope>` = `0` (strictly within
+  `filter.format.content_format` allowed HTML), `<time datetime="2026-05-10T12:00:00Z">` = `1`,
+  `<main>` = `1`, `application/ld+json` = `1`, `klaro` cookie overlay references = `0`.
 - **`geo_starter_jsonld` acceptance probe:** **23 passed, 0 failed**.
 - **Offline `schema-domain-check.py` (all 4 node types):**
   - Service (`/apply-emergency-food-and-utility-assistance`): `errors=0 warnings=0`
   - Answer (`/who-can-apply-emergency-assistance`): `errors=0 warnings=0`
   - Article (`/preparing-complete-assistance-application`): `errors=0 warnings=0`
   - Evidence Source (`/demo-city-benefits-guide`): `errors=0 warnings=0`
-- **Live `import-draft-article.php` lifecycle:**
-  - Dry-run (including in-memory `$node->validate()` and `content_format` actor
-    access check inside `try/finally` `account_switcher`) → `DRY RUN` passed.
-  - `--apply` → created unpublished `Article 23` in `moderation_state: draft`.
+- **Live `import-draft-article.php` positive + negative matrix (against archive):**
+  - Negative dry-run 1 (actor with `create article content` + `geo_starter_editorial`
+    `create_new_draft` but lacking `use text format content_format`) → **REFUSED (exit `1`)**:
+    `The selected actor is not allowed to use text format content_format.`
+  - Negative dry-run 2 (valid editor + unresolved `field_evidence_sources` UUID)
+    → **REFUSED (exit `1`)**: `field_evidence_sources reference ... is unresolved or has the wrong bundle.`
+  - Negative dry-run 3 (actor with `create article content` + `use text format content_format`
+    but lacking `use geo_starter_editorial transition create_new_draft`) →
+    **REFUSED (exit `1`)** by in-memory `$node->validate()` inside `try/finally`
+    `account_switcher`: `moderation_state: You do not have access to transition from Draft to Draft`.
+  - Zero node mutations across all 3 negative dry-runs and positive dry-run (`22` → `22`).
+  - Positive dry-run (actor uid `3` with `create article content`, `use text format content_format`,
+    and `use geo_starter_editorial transition create_new_draft`) → `DRY RUN` passed.
+  - `--apply` → created unpublished `Article 23` (`uuid=53000000-0000-4000-8000-000000000001`,
+    `artifact_sha256=b98939e52133f273b186c697073539a2f14ce36511a690e8be41653abb2f5be9`)
+    in `moderation_state: draft` (`22` → `23`).
   - Anonymous `GET /jsonapi/node/article/53000000-0000-4000-8000-000000000001` →
     **HTTP `403`**.
   - Duplicate UUID `--apply` → **REFUSED (exit `1`)**.

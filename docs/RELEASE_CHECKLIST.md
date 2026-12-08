@@ -1,5 +1,57 @@
 # Release Checklist
 
+## 1.3.0 release gate
+
+- [x] **Confirm published companion compatibility.** `drupal/geo_starter_jsonld`
+      `1.2.0` (release node
+      [3612321](https://www.drupal.org/project/geo_starter_jsonld/releases/1.2.0))
+      requires no changes for `geo_starter 1.3.0`; `composer.json` keeps `^1.2`.
+- [x] **Prove the exact `git archive` candidate at the default `stable` floor.**
+      **PASS 2026-12-08:** recipe commit
+      `79c976c3d128b8720b9137485f65fe4f0609a6f2`, tree
+      `7425e7d7584934625e0e28c989af30c6526a884d`, `git archive --format=tar.gz`
+      SHA-256
+      `df0ab22c508d42eb6bf50390a3155bc238b0435712c2720699ade1100932af11`.
+      Clean `composer create-project drupal/cms` resolved Drupal CMS `2.2.10` /
+      core `11.4.14` / Canvas `1.13.0` / Mercury `1.0.5` / published
+      `drupal/geo_starter_jsonld 1.2.0` / Paragraphs `1.23.0` / Entity Reference
+      Revisions `1.15.0` / Office Hours `1.29.0` / Simple XML Sitemap `4.2.3`
+      with zero stability overrides and clean `composer audit` (0 advisories).
+      Confirmed enabled SEO modules are `easy_breadcrumb`, `pathauto`,
+      `redirect`, `redirect_404`, `simple_sitemap`, and `token` (no `metatag`).
+- [x] **Run the complete installed-site and static contract suite on the archive.**
+      **PASS 2026-12-08:** 230 YAML files parsed; strict Composer, schema
+      fixture (including exotic Unicode whitespace parity), draft runtime,
+      content-graph (`11/11` tests; 49 entities, 117 edges, 11 covered
+      components), sample-content audit (`8/8` tests; 25 reachable pages, 0
+      meta-narration hits), `mcp-residue-check` (294 shipped files),
+      `exported-doc-link-check` (32 exported Markdown files), and archive-side
+      `generate-content-model-schema.php --check` all passed. Installed site
+      passed `drush site:install` + `drush cron`, JSON-LD probe `23/23`,
+      `jsonapi.settings:read_only = true` + HTTP `POST /jsonapi/node/article`
+      `405`, `/sitemap.xml` (26 URLs), `/llms.txt` (`404`), Service 1
+      `<link rel="canonical">` + `<table>` + `<time datetime>`, 5-page
+      Lighthouse `13.4.1` `agentic-browsing` + accessibility (`100/100`, 0
+      failed axe audits, `CLS = 0`), and the full positive + negative live
+      `import-draft-article.php` matrix (refused actor without `content_format`,
+      refused unresolvable reference in dry-run, refused actor without
+      `geo_starter_editorial` `create_new_draft` transition in dry-run
+      `$node->validate()` with 0 node mutations; passed dry-run; `--apply`
+      created unpublished draft `Article 23`; anonymous JSON:API GET returned
+      `403`; duplicate `--apply` refused). This evidence-only record follows
+      `79c976c` with `recipe.yml`, `composer.json`, `config/`, `content/`,
+      `tools/`, `tests/`, and `docs/api/` unchanged.
+- [ ] **Push, verify CI on both remotes, and tag `1.3.0`.** Push `main` to
+      `drupalcode` and `origin`, verify both GitHub Actions and DrupalCode
+      GitLab CI pass green (including `openapi-spec-validator`), create the
+      annotated `1.3.0` tag on both remotes, and run a fresh no-tag-argument
+      `tools/quickstart.sh` install against the public `1.3.0` tag.
+- [ ] **Synchronize Drupal.org release truth.** Publish the `1.3.0` release
+      node using `docs/DRUPAL_ORG_RELEASE_NOTES_1.3.0.md`, verify packages and
+      security-team coverage, update `/node/3592789/edit` from
+      `docs/PROJECT_PAGE_DRAFT.md`, and record tag/release SHAs in
+      `docs/VALIDATION.md`.
+
 ## 1.2.0 release gate
 
 - [x] **Development candidate preflight.** A local-path companion declared as
