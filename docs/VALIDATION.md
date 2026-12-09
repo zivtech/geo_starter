@@ -1,10 +1,7 @@
 # Validation
 
-> **Current release evidence: see "1.3.0 Release-Archive Proof (2026-12-08)"
-> below for the exact `git archive`-bound `1.3.0` proof, and "1.2.0 Public Tag
-> + Default Quickstart Proof (2026-07-21)" for the latest published tag.** The
-> post-tag public-tag/default-quickstart run for `1.3.0` is a separate
-> pre-release-node gate executed immediately after pushing the `1.3.0` tag. The
+> **Current release evidence** appears in the public-tag and release-archive
+> sections below. The
 > earlier 2026-07-20 section is a local-path preflight only. The "Stable 1.1.0
 > Released-Artifact Proof + Fresh-Install
 > Regression (2026-07-15)" remains the prior-release record. The "Stable
@@ -17,6 +14,46 @@
 > install-breaking defects. Earlier sections are kept as history; in particular,
 > everything before "Corrected-Taxonomy Acceptance Proof (2026-05-29)" predates
 > the corrected taxonomy and does **not** reflect the shipping model.
+
+## 1.3.0 Public Tag and Default Quickstart (2026-12-08)
+
+Both remotes serve annotated tag `477c522210496c23a39ca9053df34a063c4694f5`
+at commit `9108504e024574b644e93100d6a46a67508bfd90`.
+GitHub Actions passed for [main](https://github.com/zivtech/geo_starter/actions/runs/48208056194)
+and [the tag](https://github.com/zivtech/geo_starter/actions/runs/48208227154).
+DrupalCode CI passed for [main](https://git.drupalcode.org/project/geo_starter/-/pipelines/1089400)
+and [the tag](https://git.drupalcode.org/project/geo_starter/-/pipelines/1089401).
+
+`tools/quickstart.sh <new-directory>` selected the public `1.3.0` tag by
+default and completed SQLite installation and cron. The installed recipe
+matched an independent public tag clone byte-for-byte, excluding Git metadata.
+The install resolved Drupal core 11.4.14, Canvas 1.13.0, Mercury 1.0.6, and
+the published GEO Starter JSON-LD 1.2.0 on PHP 8.5.8. Composer audit
+reported zero security advisories. All 23 JSON-LD assertions passed.
+
+Anonymous HTTP checks returned 200 for the front page, sample Service, and
+26-URL sitemap. The Service rendered JSON-LD, a table, and a machine-readable
+date. The default installation returned 404 for `/llms.txt` and 405 for
+`POST /jsonapi/node/article`.
+
+### Drupal.org publication (2026-12-09)
+
+Drupal.org published release node [3645480](https://www.drupal.org/project/geo_starter/releases/1.3.0)
+for project 3592789. The public API reported version `1.3.0` and status `1`.
+The [update feed](https://updates.drupal.org/release-history/geo_starter/current)
+reported `published` with security advisory coverage. Both downloads opened
+as archives containing the recipe and matched the feed's sizes and checksums.
+
+| Archive | Bytes | SHA-256 |
+| --- | ---: | --- |
+| tar.gz | 298936 | `bc23803570b7d302289f005583b2224fc1f779a3ba36757db9e21cd4876f1283` |
+| zip | 448643 | `1c97347935a5d6087a3937d2623c1421e667370a63033da39e19b7b99b23f4bf` |
+
+Anonymous requests confirmed that the [project page](https://www.drupal.org/project/geo_starter)
+links to the release. All 71 project description blocks and 20 release-note
+blocks matched the source text after whitespace normalization. The project
+summary and body links matched as well. The short release description omits
+“explicit” to fit the 255-character field.
 
 ## 1.3.0 Release-Archive Proof (2026-12-08)
 

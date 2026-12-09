@@ -1,11 +1,8 @@
 # Drupal.org Project Page Draft
 
-**Status:** Pre-tag `1.3.0` candidate draft prepared 2026-12-08 (live page at
-https://www.drupal.org/project/geo_starter currently reflects `1.2.0`; paste
-this draft via `/node/3592789/edit` only after tagging `1.3.0`, passing the
-post-tag default-quickstart proof, and publishing the Drupal.org `1.3.0`
-release node). This Community project page is not a Marketplace listing; do not
-reuse it there without a final proposal review.
+The [Drupal.org project page](https://www.drupal.org/project/geo_starter)
+was synchronized with the summary and description below on 2026-12-09 for
+the 1.3.0 release. Marketplace use requires a separate proposal review.
 
 ## Summary
 

@@ -1,12 +1,10 @@
 # Drupal.org Release Notes — geo_starter 1.3.0
 
-Release notes for `geo_starter 1.3.0`. Complete the tag push, CI verification,
-and post-tag default-quickstart proof in `docs/RELEASE_CHECKLIST.md` before
-creating the Drupal.org release node.
+Published on 2026-12-09. [Drupal.org release node 3645480](https://www.drupal.org/project/geo_starter/releases/1.3.0).
 
 **Short description (plain text):**
 
-Drupal CMS 2.2 / Canvas 1.13 compatibility, explicit read-only JSON:API,
+Drupal CMS 2.2 / Canvas 1.13 compatibility, read-only JSON:API,
 primary-source Axis A/B/C GEO guidance, hardened draft-Article contracts,
 audience-first sample content with semantic tables, and GitLab CI gate parity.
 Requires GEO Starter JSON-LD `^1.2`.

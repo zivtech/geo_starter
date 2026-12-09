@@ -41,16 +41,19 @@
       `403`; duplicate `--apply` refused). This evidence-only record follows
       `79c976c` with `recipe.yml`, `composer.json`, `config/`, `content/`,
       `tools/`, `tests/`, and `docs/api/` unchanged.
-- [ ] **Push, verify CI on both remotes, and tag `1.3.0`.** Push `main` to
-      `drupalcode` and `origin`, verify both GitHub Actions and DrupalCode
-      GitLab CI pass green (including `openapi-spec-validator`), create the
-      annotated `1.3.0` tag on both remotes, and run a fresh no-tag-argument
-      `tools/quickstart.sh` install against the public `1.3.0` tag.
-- [ ] **Synchronize Drupal.org release truth.** Publish the `1.3.0` release
-      node using `docs/DRUPAL_ORG_RELEASE_NOTES_1.3.0.md`, verify packages and
-      security-team coverage, update `/node/3592789/edit` from
-      `docs/PROJECT_PAGE_DRAFT.md`, and record tag/release SHAs in
-      `docs/VALIDATION.md`.
+- [x] **Push, verify CI on both remotes, and tag `1.3.0`.** Both remotes
+      serve annotated tag `477c522210496c23a39ca9053df34a063c4694f5`
+      at `9108504e024574b644e93100d6a46a67508bfd90`. Both branch and
+      tag pipelines passed on both hosts. The default quickstart completed
+      installation and cron from the public tag. See
+      [the post-tag proof](VALIDATION.md#130-public-tag-and-default-quickstart-2026-12-08)
+      for the four CI runs and installed-site checks.
+- [x] **Publish and verify on Drupal.org.** Published release node
+      [3645480](https://www.drupal.org/project/geo_starter/releases/1.3.0)
+      on 2026-12-09 and synchronized the project summary and description.
+      Verified both pages anonymously, both archives, and the update feed's
+      security advisory coverage. See the
+      [publication evidence](VALIDATION.md#drupalorg-publication-2026-12-09).
 
 ## 1.2.0 release gate
 
